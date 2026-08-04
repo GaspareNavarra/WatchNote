@@ -312,8 +312,27 @@ const searchButtonLabel = computed(() => (id: string) => {
   margin-bottom: 1.5rem;
 }
 
+.search-field :deep(.p-inputicon) {
+  color: var(--text-muted);
+}
+
 .search-input {
   width: 100%;
+}
+
+.search-field :deep(.p-inputtext) {
+  width: 100%;
+  height: 48px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-chip) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-primary-color) 22%, transparent);
+  color: var(--text-primary);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.search-field :deep(.p-inputtext:focus) {
+  border-color: color-mix(in srgb, var(--p-primary-color) 85%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-primary-color) 18%, transparent);
 }
 
 .loading {

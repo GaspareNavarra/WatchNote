@@ -12,6 +12,8 @@ import SettingsListItem from '../components/SettingsListItem.vue'
 import { useFeatureRequestsStore } from '../stores/featureRequests'
 import { useNotificationsStore } from '../stores/notifications'
 import { useNavPreferencesStore } from '../stores/navPreferences'
+import { useWatchPreferencesStore } from '../stores/watchPreferences'
+import { useChatPreferencesStore } from '../stores/chatPreferences'
 import { useLocaleStore } from '../stores/locale'
 import { useAuthStore } from '../stores/auth'
 import { useProfileStore } from '../stores/profile'
@@ -26,6 +28,8 @@ const confirm = useConfirm()
 const featureRequests = useFeatureRequestsStore()
 const notifications = useNotificationsStore()
 const navPreferences = useNavPreferencesStore()
+const watchPreferences = useWatchPreferencesStore()
+const chatPreferences = useChatPreferencesStore()
 const locale = useLocaleStore()
 const auth = useAuthStore()
 const profileStore = useProfileStore()
@@ -322,6 +326,69 @@ async function selectLanguage(value: AppLocale) {
         </SettingsListItem>
 
         <SettingsListItem
+          :title="t('settings.watchConfirm.title')"
+          :subtitle="t('settings.watchConfirm.subtitle')"
+          :clickable="false"
+        >
+          <template #icon>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </template>
+          <template #trailing>
+            <ToggleSwitch
+              :model-value="watchPreferences.confirmMarkAllViews"
+              class="notif-switch"
+              :aria-label="t('settings.watchConfirm.title')"
+              @update:model-value="watchPreferences.setConfirmMarkAllViews"
+            />
+          </template>
+        </SettingsListItem>
+
+        <SettingsListItem
+          :title="t('settings.chatConfirm.title')"
+          :subtitle="t('settings.chatConfirm.subtitle')"
+          :clickable="false"
+        >
+          <template #icon>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+          </template>
+          <template #trailing>
+            <ToggleSwitch
+              :model-value="chatPreferences.confirmDeleteChat"
+              class="notif-switch"
+              :aria-label="t('settings.chatConfirm.title')"
+              @update:model-value="chatPreferences.setConfirmDeleteChat"
+            />
+          </template>
+        </SettingsListItem>
+
+        <SettingsListItem
           :title="t('settings.language.title')"
           :subtitle="currentLanguageLabel"
           :aria-label="t('settings.language.title')"
@@ -503,7 +570,7 @@ async function selectLanguage(value: AppLocale) {
 }
 
 .notif-switch.p-toggleswitch-checked :deep(.p-toggleswitch-slider) {
-  background: #8b6fe0;
+  background: var(--p-primary-color);
 }
 
 .notif-switch :deep(.p-toggleswitch-handle) {

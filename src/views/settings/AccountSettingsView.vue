@@ -56,7 +56,7 @@ const bioDisplay = computed(() => profileStore.profile?.bio || t('settings.accou
 const stats = computed(() => {
   const titles = titlesStore.titles
   const episodesWatched = Object.values(titlesStore.episodesByTitle).reduce(
-    (sum, episodes) => sum + episodes.filter((e) => e.watched).length,
+    (sum, episodes) => sum + episodes.filter((e) => e.watch_count > 0).length,
     0
   )
   return {
@@ -170,7 +170,7 @@ function handleLogout() {
 
 <template>
   <div class="page">
-    <BackButton :to="{ name: 'settings' }" />
+    <BackButton />
     <h1>{{ t('settings.account.title') }}</h1>
 
     <div class="hero-card">

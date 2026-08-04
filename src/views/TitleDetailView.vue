@@ -16,6 +16,7 @@ import { getAnimeDetails, getAnimeEpisodes } from '../lib/anilist'
 import type { UnifiedResult } from '../lib/media'
 import type { TitleType } from '../types/database'
 import SeasonBlock, { type DisplayEpisode } from '../components/SeasonBlock.vue'
+import BackButton from '../components/BackButton.vue'
 
 // This view serves two routes: `/titles/:id` (a real library item) and
 // `/titles/preview/:type/:externalId` (a search result not yet added). Both render the exact
@@ -79,7 +80,7 @@ const seasons = computed<{ seasonNumber: number; episodes: DisplayEpisode[] }[]>
         key: ep.id,
         episodeNumber: ep.episode_number,
         name: ep.name,
-        watched: ep.watched,
+        watchCount: ep.watch_count,
       })
     }
     return [...map.entries()].sort((a, b) => a[0] - b[0]).map(([seasonNumber, eps]) => ({ seasonNumber, episodes: eps }))
@@ -90,7 +91,7 @@ const seasons = computed<{ seasonNumber: number; episodes: DisplayEpisode[] }[]>
       key: `preview-${s.seasonNumber}-${e.episodeNumber}`,
       episodeNumber: e.episodeNumber,
       name: e.name,
-      watched: false,
+      watchCount: 0,
     })),
   }))
 })
@@ -98,7 +99,7 @@ const seasons = computed<{ seasonNumber: number; episodes: DisplayEpisode[] }[]>
 const progress = computed(() => {
   const all = seasons.value.flatMap((s) => s.episodes)
   const total = all.length
-  const watched = all.filter((e) => e.watched).length
+  const watched = all.filter((e) => e.watchCount > 0).length
   return { watched, total, percent: total === 0 ? 0 : Math.round((watched / total) * 100) }
 })
 
@@ -201,13 +202,16 @@ async function handleAddToLibrary() {
 
 async function toggleMovieWatched() {
   if (effectiveId.value) {
-    await titlesStore.updateTitle(effectiveId.value, {
-      status: isMovieWatched.value ? 'plan_to_watch' : 'completed',
-    })
+    await titlesStore.setTitleWatchCount(effectiveId.value, isMovieWatched.value ? 0 : 1)
     return
   }
   const newId = await ensureAdded()
-  if (newId) await titlesStore.updateTitle(newId, { status: 'completed' })
+  if (newId) await titlesStore.setTitleWatchCount(newId, 1)
+}
+
+async function adjustMovieWatchCount(delta: number) {
+  if (!effectiveId.value || !title.value) return
+  await titlesStore.setTitleWatchCount(effectiveId.value, (title.value.watch_count ?? 0) + delta)
 }
 
 async function handleDropToggle() {
@@ -257,39 +261,48 @@ function handleDeleteTitle() {
   })
 }
 
-async function onToggleEpisode(seasonNumber: number, episodeNumber: number, watched: boolean) {
+async function onSetEpisodeCount(seasonNumber: number, episodeNumber: number, count: number) {
   if (effectiveId.value) {
     const ep = (titlesStore.episodesByTitle[effectiveId.value] ?? []).find(
       (e) => e.season_number === seasonNumber && e.episode_number === episodeNumber
     )
-    if (ep) await titlesStore.setEpisodeWatched(effectiveId.value, ep.id, watched)
+    if (ep) await titlesStore.setEpisodeWatchCount(effectiveId.value, ep.id, count)
     return
   }
-  if (!watched) return
+  if (count === 0) return
   const newId = await ensureAdded()
   if (!newId) return
   const ep = (titlesStore.episodesByTitle[newId] ?? []).find(
     (e) => e.season_number === seasonNumber && e.episode_number === episodeNumber
   )
-  if (ep) await titlesStore.setEpisodeWatched(newId, ep.id, true)
+  if (ep) await titlesStore.setEpisodeWatchCount(newId, ep.id, count)
 }
 
-async function onMarkAllEpisodes(seasonNumber: number, watched: boolean) {
+async function onAddViewToAllEpisodes(seasonNumber: number) {
   if (effectiveId.value) {
     const seasonEpisodes = (titlesStore.episodesByTitle[effectiveId.value] ?? []).filter(
       (e) => e.season_number === seasonNumber
     )
     for (const ep of seasonEpisodes) {
-      if (ep.watched !== watched) await titlesStore.setEpisodeWatched(effectiveId.value, ep.id, watched)
+      await titlesStore.setEpisodeWatchCount(effectiveId.value, ep.id, ep.watch_count + 1)
     }
     return
   }
-  if (!watched) return
   const newId = await ensureAdded()
   if (!newId) return
   const seasonEpisodes = (titlesStore.episodesByTitle[newId] ?? []).filter((e) => e.season_number === seasonNumber)
   for (const ep of seasonEpisodes) {
-    await titlesStore.setEpisodeWatched(newId, ep.id, true)
+    await titlesStore.setEpisodeWatchCount(newId, ep.id, ep.watch_count + 1)
+  }
+}
+
+async function onClearAllEpisodes(seasonNumber: number) {
+  if (!effectiveId.value) return
+  const seasonEpisodes = (titlesStore.episodesByTitle[effectiveId.value] ?? []).filter(
+    (e) => e.season_number === seasonNumber
+  )
+  for (const ep of seasonEpisodes) {
+    if (ep.watch_count !== 0) await titlesStore.setEpisodeWatchCount(effectiveId.value, ep.id, 0)
   }
 }
 
@@ -297,9 +310,7 @@ async function onMarkAllEpisodes(seasonNumber: number, watched: boolean) {
 
 <template>
   <div class="detail">
-    <button type="button" class="back" :aria-label="t('common.back')" @click="router.back()">
-      <i class="pi pi-arrow-left"></i>
-    </button>
+    <BackButton />
 
     <div v-if="loading" class="loading"><ProgressSpinner style="width: 2.5rem; height: 2.5rem" /></div>
     <p v-else-if="!displayName">{{ t('titleDetail.notFound') }}</p>
@@ -322,57 +333,99 @@ async function onMarkAllEpisodes(seasonNumber: number, watched: boolean) {
             />
           </div>
           <p v-if="displayOverview" class="overview">{{ displayOverview }}</p>
-          <template v-if="!isMovie">
-            <p class="meta">
-              {{ t('titleDetail.progress', { watched: progress.watched, total: progress.total, percent: progress.percent }) }}
-            </p>
-            <ProgressBar :value="progress.percent" :show-value="false" class="progress" />
-          </template>
-          <div class="actions-row">
-            <Button
-              v-if="isMovie"
-              :label="isMovieWatched ? t('titleDetail.actions.markUnwatched') : t('titleDetail.actions.markWatched')"
-              :icon="isMovieWatched ? undefined : 'pi pi-check'"
-              size="small"
-              :outlined="isMovieWatched"
-              @click="toggleMovieWatched"
-            />
-            <template v-if="effectiveId">
-              <Button
-                :label="isDropped ? t('titleDetail.actions.resume') : t('titleDetail.actions.drop')"
-                :icon="isDropped ? 'pi pi-refresh' : 'pi pi-ban'"
-                severity="warn"
-                outlined
-                size="small"
-                @click="handleDropToggle"
-              />
-              <Button
-                :label="t('titleDetail.actions.deleteTitle')"
-                icon="pi pi-trash"
-                severity="danger"
-                outlined
-                size="small"
-                @click="handleDeleteTitle"
-              />
-            </template>
-            <button
-              v-else
-              type="button"
-              class="add-btn"
-              :disabled="importingId !== null"
-              @click="handleAddToLibrary"
-            >
-              <span v-if="importingId !== null" class="spinner"></span>
-              <template v-else>
-                <svg class="add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-                <span>{{ t('searchResultTile.add') }}</span>
-              </template>
-            </button>
-          </div>
         </div>
+      </div>
+
+      <div v-if="!isMovie" class="progress-card">
+        <div class="progress-card-top">
+          <span class="progress-card-label">
+            {{ t('titleDetail.progressCard.label', { watched: progress.watched, total: progress.total }) }}
+          </span>
+          <span class="progress-card-percent">{{ progress.percent }}%</span>
+        </div>
+        <ProgressBar :value="progress.percent" :show-value="false" class="progress" />
+        <div v-if="effectiveId" class="actions-row in-card">
+          <Button
+            :label="isDropped ? t('titleDetail.actions.resume') : t('titleDetail.actions.drop')"
+            :icon="isDropped ? 'pi pi-refresh' : 'pi pi-ban'"
+            severity="warn"
+            outlined
+            size="small"
+            @click="handleDropToggle"
+          />
+          <Button
+            :label="t('titleDetail.actions.deleteTitle')"
+            icon="pi pi-trash"
+            severity="danger"
+            outlined
+            size="small"
+            @click="handleDeleteTitle"
+          />
+        </div>
+      </div>
+
+      <div v-if="isMovie || !effectiveId" class="actions-row">
+        <Button
+          v-if="isMovie"
+          :label="isMovieWatched ? t('titleDetail.actions.markUnwatched') : t('titleDetail.actions.markWatched')"
+          :icon="isMovieWatched ? undefined : 'pi pi-check'"
+          size="small"
+          :outlined="isMovieWatched"
+          @click="toggleMovieWatched"
+        />
+        <div v-if="isMovie && effectiveId && isMovieWatched" class="rewatch-stepper">
+          <button
+            type="button"
+            class="stepper-btn"
+            :aria-label="t('titleDetail.actions.decreaseViews')"
+            @click="adjustMovieWatchCount(-1)"
+          >
+            <i class="pi pi-minus"></i>
+          </button>
+          <span class="rewatch-count">×{{ title?.watch_count ?? 1 }}</span>
+          <button
+            type="button"
+            class="stepper-btn"
+            :aria-label="t('titleDetail.actions.increaseViews')"
+            @click="adjustMovieWatchCount(1)"
+          >
+            <i class="pi pi-plus"></i>
+          </button>
+        </div>
+        <template v-if="isMovie && effectiveId">
+          <Button
+            :label="isDropped ? t('titleDetail.actions.resume') : t('titleDetail.actions.drop')"
+            :icon="isDropped ? 'pi pi-refresh' : 'pi pi-ban'"
+            severity="warn"
+            outlined
+            size="small"
+            @click="handleDropToggle"
+          />
+          <Button
+            :label="t('titleDetail.actions.deleteTitle')"
+            icon="pi pi-trash"
+            severity="danger"
+            outlined
+            size="small"
+            @click="handleDeleteTitle"
+          />
+        </template>
+        <button
+          v-if="!effectiveId"
+          type="button"
+          class="add-btn"
+          :disabled="importingId !== null"
+          @click="handleAddToLibrary"
+        >
+          <span v-if="importingId !== null" class="spinner"></span>
+          <template v-else>
+            <svg class="add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>{{ t('searchResultTile.add') }}</span>
+          </template>
+        </button>
       </div>
 
       <template v-if="!isMovie">
@@ -382,8 +435,9 @@ async function onMarkAllEpisodes(seasonNumber: number, watched: boolean) {
             :key="season.seasonNumber"
             :season-number="season.seasonNumber"
             :episodes="season.episodes"
-            @toggle="(episodeNumber, watched) => onToggleEpisode(season.seasonNumber, episodeNumber, watched)"
-            @mark-all="(watched) => onMarkAllEpisodes(season.seasonNumber, watched)"
+            @set-count="(episodeNumber, count) => onSetEpisodeCount(season.seasonNumber, episodeNumber, count)"
+            @add-view-to-all="onAddViewToAllEpisodes(season.seasonNumber)"
+            @clear-all="onClearAllEpisodes(season.seasonNumber)"
           />
         </div>
       </template>
@@ -396,30 +450,6 @@ async function onMarkAllEpisodes(seasonNumber: number, watched: boolean) {
   max-width: 720px;
   margin: 0 auto;
   padding: 1.25rem;
-}
-
-.back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 1rem;
-  border: 1px solid var(--hairline-border);
-  border-radius: 13px;
-  background: var(--surface-chip);
-  color: var(--text-primary);
-  font-size: 18px;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.back:hover {
-  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
-}
-
-.back:active {
-  background: color-mix(in srgb, var(--p-primary-color) 20%, transparent);
 }
 
 .loading {
@@ -498,27 +528,88 @@ async function onMarkAllEpisodes(seasonNumber: number, watched: boolean) {
   margin: 0 0 0.5rem;
 }
 
-.meta {
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  margin: 0 0 0.4rem;
-}
-
 .actions-row {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
   align-items: center;
+  margin-bottom: 1.5rem;
 }
 
 .actions-row :deep(.p-button) {
   border-radius: 999px;
 }
 
+.rewatch-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stepper-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--hairline-border);
+  border-radius: 999px;
+  background: var(--surface-chip);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.stepper-btn:hover {
+  background: color-mix(in srgb, var(--p-primary-color) 14%, transparent);
+  color: var(--p-primary-color);
+}
+
+.rewatch-count {
+  min-width: 1.8em;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.progress-card {
+  border: 1px solid var(--hairline-border);
+  border-radius: 18px;
+  background: var(--surface-chip);
+  padding: 18px 20px;
+  margin-bottom: 1.5rem;
+}
+
+.actions-row.in-card {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+.progress-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.progress-card-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.progress-card-percent {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--p-primary-color);
+}
+
 .progress {
-  max-width: 260px;
+  max-width: none;
   height: 6px;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0;
   border-radius: 999px;
   overflow: hidden;
 }

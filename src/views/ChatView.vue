@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { computed, onActivated } from 'vue'
+import { computed, onActivated, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useToast } from 'primevue/usetoast'
 import Avatar from 'primevue/avatar'
 import ProgressSpinner from 'primevue/progressspinner'
+import Dialog from 'primevue/dialog'
+import Checkbox from 'primevue/checkbox'
+import Button from 'primevue/button'
 import { isConversationUnread, useChatStore } from '../stores/chat'
 import { useFriendsStore } from '../stores/friends'
 import { useAuthStore } from '../stores/auth'
+import { useChatPreferencesStore } from '../stores/chatPreferences'
 import type { ConversationRow, MessageRow, ProfileRow } from '../types/database'
 
 defineOptions({ name: 'ChatView' })
@@ -25,10 +30,28 @@ type ChatEntry = {
 const chatStore = useChatStore()
 const friendsStore = useFriendsStore()
 const auth = useAuthStore()
+const chatPreferences = useChatPreferencesStore()
 const router = useRouter()
+const toast = useToast()
 const { t, locale } = useI18n({ useScope: 'global' })
 
 const pendingCount = computed(() => friendsStore.incomingRequests.length)
+
+const SWIPE_ACTION_WIDTH = 76
+
+const swipedId = ref<string | null>(null)
+const dragId = ref<string | null>(null)
+const dragStartX = ref(0)
+const dragDeltaX = ref(0)
+const isDragging = ref(false)
+// The browser fires a synthetic "click" right after pointerup on the same element,
+// even when that pointerup ended a drag. Without this flag that trailing click would
+// immediately re-close (or navigate away from) the swipe state we just set.
+const suppressNextRowClick = ref(false)
+
+const deleteDialogVisible = ref(false)
+const dontAskAgainDelete = ref(false)
+const pendingDeleteConversation = ref<ChatEntry | null>(null)
 
 // Every friend gets a chat entry, even before any message has been sent —
 // friends without a conversation yet are appended (alphabetically) after the
@@ -55,6 +78,112 @@ function openFriends() {
 
 function openConversation(friendId: string) {
   router.push({ name: 'chat-conversation', params: { friendId } })
+}
+
+// Current horizontal offset of the row (0 = at rest, -SWIPE_ACTION_WIDTH = fully open).
+// Everything else (row transform, trash visibility/interactivity) derives from this,
+// so the trash action is never just sitting translucently behind the row at rest.
+function currentOffset(conversation: ChatEntry): number {
+  const key = conversation.friendProfile.id
+  if (dragId.value === key) {
+    const openOffset = swipedId.value === key ? -SWIPE_ACTION_WIDTH : 0
+    return Math.min(0, Math.max(-SWIPE_ACTION_WIDTH, openOffset + dragDeltaX.value))
+  }
+  return swipedId.value === key ? -SWIPE_ACTION_WIDTH : 0
+}
+
+function rowTransform(conversation: ChatEntry): string {
+  return `translateX(${currentOffset(conversation)}px)`
+}
+
+// Fades the trash button in as the row slides away, so it's fully invisible (not
+// just visually covered) until there's an actual gap for it to sit in.
+function actionOpacity(conversation: ChatEntry): number {
+  return Math.min(1, Math.abs(currentOffset(conversation)) / SWIPE_ACTION_WIDTH)
+}
+
+function actionInteractive(conversation: ChatEntry): boolean {
+  return Math.abs(currentOffset(conversation)) >= SWIPE_ACTION_WIDTH / 2
+}
+
+function onPointerDown(event: PointerEvent, conversation: ChatEntry) {
+  if (conversation.id === undefined) return
+  // Capture the pointer so move/up keep firing on this row even if the finger
+  // drifts off it mid-swipe — without this, a fast swipe can end on the
+  // revealed trash button (or another row) and the gesture never resolves,
+  // leaving the row stuck instead of snapping open.
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  dragId.value = conversation.friendProfile.id
+  dragStartX.value = event.clientX
+  dragDeltaX.value = 0
+  isDragging.value = false
+}
+
+function onPointerMove(event: PointerEvent, conversation: ChatEntry) {
+  if (dragId.value !== conversation.friendProfile.id) return
+  const delta = event.clientX - dragStartX.value
+  if (Math.abs(delta) > 6) isDragging.value = true
+  dragDeltaX.value = delta
+}
+
+function onPointerUp(event: PointerEvent, conversation: ChatEntry) {
+  const key = conversation.friendProfile.id
+  if (dragId.value !== key) return
+  const target = event.currentTarget as HTMLElement
+  if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId)
+  const wasOpen = swipedId.value === key
+  const openOffset = wasOpen ? -SWIPE_ACTION_WIDTH : 0
+  const finalOffset = Math.min(0, Math.max(-SWIPE_ACTION_WIDTH, openOffset + dragDeltaX.value))
+  const dragged = isDragging.value
+  dragId.value = null
+  dragDeltaX.value = 0
+  isDragging.value = false
+
+  if (dragged) {
+    swipedId.value = finalOffset <= -SWIPE_ACTION_WIDTH / 2 ? key : null
+    suppressNextRowClick.value = true
+  }
+}
+
+function onRowClick(conversation: ChatEntry) {
+  if (suppressNextRowClick.value) {
+    suppressNextRowClick.value = false
+    return
+  }
+  // A tap while a chat is swiped open just closes it, matching "click outside closes it".
+  if (swipedId.value !== null) {
+    swipedId.value = null
+    return
+  }
+  openConversation(conversation.friendProfile.id)
+}
+
+function onDeleteClick(conversation: ChatEntry) {
+  if (conversation.id === undefined) return
+  if (!chatPreferences.confirmDeleteChat) {
+    void performDelete(conversation)
+    return
+  }
+  pendingDeleteConversation.value = conversation
+  dontAskAgainDelete.value = false
+  deleteDialogVisible.value = true
+}
+
+async function performDelete(conversation: ChatEntry) {
+  if (conversation.id === undefined) return
+  swipedId.value = null
+  try {
+    await chatStore.deleteConversation(conversation.id)
+  } catch {
+    toast.add({ severity: 'error', summary: t('addToLibrary.errorSummary'), detail: t('chat.inbox.deleteError'), life: 4000 })
+  }
+}
+
+function confirmDelete() {
+  if (dontAskAgainDelete.value) chatPreferences.setConfirmDeleteChat(false)
+  deleteDialogVisible.value = false
+  if (pendingDeleteConversation.value) void performDelete(pendingDeleteConversation.value)
+  pendingDeleteConversation.value = null
 }
 
 function formatTime(iso?: string) {
@@ -99,12 +228,32 @@ function isUnread(conversation: ChatEntry): boolean {
     </div>
 
     <ul v-else class="conversation-list">
-      <li v-for="conversation in displayList" :key="conversation.friendProfile.id">
+      <li v-for="conversation in displayList" :key="conversation.friendProfile.id" class="swipe-item">
+        <div
+          v-if="conversation.id !== undefined"
+          class="swipe-actions"
+          :class="{ dragging: dragId === conversation.friendProfile.id }"
+          :style="{ opacity: actionOpacity(conversation), pointerEvents: actionInteractive(conversation) ? 'auto' : 'none' }"
+        >
+          <button
+            type="button"
+            class="delete-action"
+            :aria-label="t('chat.inbox.deleteChat')"
+            @click="onDeleteClick(conversation)"
+          >
+            <i class="pi pi-trash"></i>
+          </button>
+        </div>
         <button
           type="button"
           class="conversation-row"
-          :class="{ unread: isUnread(conversation) }"
-          @click="openConversation(conversation.friendProfile.id)"
+          :class="{ unread: isUnread(conversation), dragging: dragId === conversation.friendProfile.id }"
+          :style="{ transform: rowTransform(conversation) }"
+          @click="onRowClick(conversation)"
+          @pointerdown="onPointerDown($event, conversation)"
+          @pointermove="onPointerMove($event, conversation)"
+          @pointerup="onPointerUp($event, conversation)"
+          @pointercancel="onPointerUp($event, conversation)"
         >
           <Avatar
             :image="conversation.friendProfile.avatar_url ?? undefined"
@@ -124,6 +273,24 @@ function isUnread(conversation: ChatEntry): boolean {
         </button>
       </li>
     </ul>
+
+    <Dialog
+      v-model:visible="deleteDialogVisible"
+      modal
+      :header="t('chat.inbox.deleteConfirm.header')"
+      class="delete-chat-dialog"
+      :style="{ width: '22rem', maxWidth: '92vw' }"
+    >
+      <p class="confirm-message">{{ t('chat.inbox.deleteConfirm.message') }}</p>
+      <label class="dont-ask-row">
+        <Checkbox v-model="dontAskAgainDelete" binary />
+        <span>{{ t('chat.inbox.deleteConfirm.dontAskAgain') }}</span>
+      </label>
+      <template #footer>
+        <Button :label="t('chat.inbox.deleteConfirm.reject')" text severity="secondary" @click="deleteDialogVisible = false" />
+        <Button :label="t('chat.inbox.deleteConfirm.accept')" severity="danger" @click="confirmDelete" />
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -227,7 +394,41 @@ function isUnread(conversation: ChatEntry): boolean {
   gap: 0.5rem;
 }
 
+.swipe-item {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.swipe-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 76px;
+  display: flex;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.swipe-actions.dragging {
+  transition: none;
+}
+
+.delete-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--p-red-500, #ef4444);
+  color: #fff;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
 .conversation-row {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
@@ -239,7 +440,12 @@ function isUnread(conversation: ChatEntry): boolean {
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  touch-action: pan-y;
+  transition: transform 0.2s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.conversation-row.dragging {
+  transition: none;
 }
 
 .conversation-row:hover {
@@ -301,5 +507,21 @@ function isUnread(conversation: ChatEntry): boolean {
   height: 9px;
   border-radius: 50%;
   background: var(--p-primary-color);
+}
+
+.confirm-message {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.dont-ask-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  cursor: pointer;
 }
 </style>

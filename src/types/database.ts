@@ -14,6 +14,7 @@ export type TitleRow = {
   rating: number | null
   external_source: ExternalSource | null
   external_id: string | null
+  watch_count: number
   created_at: string
   updated_at: string
 }
@@ -24,7 +25,7 @@ export type EpisodeRow = {
   season_number: number
   episode_number: number
   name: string | null
-  watched: boolean
+  watch_count: number
   watched_at: string | null
   created_at: string
 }
@@ -73,6 +74,8 @@ export type ConversationRow = {
   last_message_at: string
   user_a_last_read_at: string | null
   user_b_last_read_at: string | null
+  deleted_by_user_a_at: string | null
+  deleted_by_user_b_at: string | null
 }
 
 export type MessageRow = {

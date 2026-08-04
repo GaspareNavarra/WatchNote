@@ -193,7 +193,7 @@ function apriDettaglio(t: Titolo) {
         </button>
       </div>
 
-      <div v-if="titlesStore.loading" class="empty-state">
+      <div v-if="titlesStore.loading && titoli.length === 0" class="empty-state">
         <ProgressSpinner style="width: 2.5rem; height: 2.5rem" stroke-width="4" />
       </div>
       <Message v-else-if="titlesStore.error" severity="error" :closable="false">{{ titlesStore.error }}</Message>

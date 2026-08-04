@@ -157,6 +157,14 @@ export default {
       title: 'Navigation bar',
       subtitle: 'Hide it while scrolling',
     },
+    watchConfirm: {
+      title: 'Confirm multiple views',
+      subtitle: 'Ask before adding a view to every episode at once',
+    },
+    chatConfirm: {
+      title: 'Confirm chat deletion',
+      subtitle: 'Ask before deleting a chat via swipe',
+    },
     language: {
       title: 'Language',
       dialogTitle: 'Choose language',
@@ -231,9 +239,14 @@ export default {
     typeChanged: 'Category updated',
     typeChangeError: 'Something went wrong while changing the category',
     progress: '{watched}/{total} episodes watched ({percent}%)',
+    progressCard: {
+      label: '{watched}/{total} episodes watched',
+    },
     actions: {
       markUnwatched: 'Mark as planned',
       markWatched: 'Mark as watched',
+      increaseViews: 'Add a view',
+      decreaseViews: 'Remove a view',
       resume: 'Resume',
       drop: 'Drop',
       deleteTitle: 'Delete title',
@@ -250,6 +263,18 @@ export default {
     markAll: 'Mark all',
     clear: 'Clear',
     episode: 'Episode {number}',
+    markWatched: 'Mark as watched',
+    episodeOptions: 'Episode options',
+    addView: 'Add a view',
+    removeOneView: 'Remove one view',
+    removeWatched: 'Remove watched',
+    markAllConfirm: {
+      message: 'Add a view? A view will be added to every episode in the season.',
+      header: 'Add a view',
+      accept: 'Confirm',
+      reject: 'Cancel',
+      dontAskAgain: "Don't ask again",
+    },
   },
   chat: {
     title: 'Chat',
@@ -260,6 +285,15 @@ export default {
       noMessages: 'No messages yet',
       startChat: 'Tap to start chatting',
       youPrefix: 'You: ',
+      deleteChat: 'Delete chat',
+      deleteError: 'Something went wrong while deleting the chat',
+      deleteConfirm: {
+        header: 'Delete chat',
+        message: 'Delete this chat? Messages will still be visible to the other person.',
+        accept: 'Delete',
+        reject: 'Cancel',
+        dontAskAgain: "Don't ask again",
+      },
     },
     friends: {
       title: 'Friends',

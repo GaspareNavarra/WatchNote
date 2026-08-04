@@ -13,6 +13,10 @@ function otherUserId(conversation: ConversationRow, meId: string) {
   return conversation.user_a === meId ? conversation.user_b : conversation.user_a
 }
 
+function myDeletedAt(conversation: ConversationRow, meId: string): string | null {
+  return conversation.user_a === meId ? conversation.deleted_by_user_a_at : conversation.deleted_by_user_b_at
+}
+
 export function isConversationUnread(
   conversation: ConversationRow & { lastMessage: MessageRow | null },
   meId: string,
@@ -112,8 +116,31 @@ export const useChatStore = defineStore('chat', {
           friendProfile: (profiles ?? []).find((p) => p.id === otherUserId(c, meId))!,
           lastMessage: lastMessageByConversation.get(c.id) ?? null,
         }))
+        // a chat I deleted stays hidden for me until a message arrives after my deletion
+        .filter((c) => {
+          const deletedAt = myDeletedAt(c, meId)
+          return !deletedAt || new Date(c.last_message_at) > new Date(deletedAt)
+        })
         .sort((a, b) => new Date(b.last_message_at).getTime() - new Date(a.last_message_at).getTime())
       this.loading = false
+    },
+
+    // Soft-delete: only marks the chat as deleted for the current user. The row
+    // (and messages, via ON DELETE CASCADE) stays intact for the other participant;
+    // it reappears for me automatically once a new message bumps last_message_at.
+    async deleteConversation(conversationId: string) {
+      const auth = useAuthStore()
+      if (!auth.user) return
+      const meId = auth.user.id
+      const conversation = this.conversations.find((c) => c.id === conversationId)
+      if (!conversation) return
+      const patch: Partial<ConversationRow> =
+        conversation.user_a === meId
+          ? { deleted_by_user_a_at: new Date().toISOString() }
+          : { deleted_by_user_b_at: new Date().toISOString() }
+      const { error } = await supabase.from('conversations').update(patch).eq('id', conversationId)
+      if (error) throw error
+      this.conversations = this.conversations.filter((c) => c.id !== conversationId)
     },
 
     async getOrCreateConversation(friendId: string): Promise<ConversationRow> {

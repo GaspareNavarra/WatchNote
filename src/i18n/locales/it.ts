@@ -157,6 +157,14 @@ export default {
       title: 'Barra di navigazione',
       subtitle: 'Nascondi durante lo scroll',
     },
+    watchConfirm: {
+      title: 'Conferma visualizzazioni multiple',
+      subtitle: 'Chiedi conferma prima di aggiungere una visualizzazione a tutti gli episodi',
+    },
+    chatConfirm: {
+      title: 'Conferma eliminazione chat',
+      subtitle: 'Chiedi conferma prima di eliminare una chat con lo swipe',
+    },
     language: {
       title: 'Lingua',
       dialogTitle: 'Scegli lingua',
@@ -231,9 +239,14 @@ export default {
     typeChanged: 'Categoria aggiornata',
     typeChangeError: 'Errore durante il cambio di categoria',
     progress: '{watched}/{total} episodi visti ({percent}%)',
+    progressCard: {
+      label: '{watched}/{total} episodi visti',
+    },
     actions: {
       markUnwatched: 'Segna da vedere',
       markWatched: 'Segna come visto',
+      increaseViews: 'Aggiungi visione',
+      decreaseViews: 'Rimuovi visione',
       resume: 'Riprendi',
       drop: 'Abbandona',
       deleteTitle: 'Elimina titolo',
@@ -250,6 +263,18 @@ export default {
     markAll: 'Segna tutti',
     clear: 'Azzera',
     episode: 'Episodio {number}',
+    markWatched: 'Segna come visto',
+    episodeOptions: 'Opzioni episodio',
+    addView: 'Aggiungi visualizzazione',
+    removeOneView: 'Rimuovi una visualizzazione',
+    removeWatched: 'Rimuovi visto',
+    markAllConfirm: {
+      message: 'Aggiungere una visualizzazione? Verrà aggiunta una visualizzazione a tutti gli episodi della stagione.',
+      header: 'Aggiungi visualizzazione',
+      accept: 'Conferma',
+      reject: 'Annulla',
+      dontAskAgain: 'Non chiedermelo più',
+    },
   },
   chat: {
     title: 'Chat',
@@ -260,6 +285,15 @@ export default {
       noMessages: 'Nessun messaggio',
       startChat: 'Tocca per iniziare a chattare',
       youPrefix: 'Tu: ',
+      deleteChat: 'Elimina chat',
+      deleteError: "Errore durante l'eliminazione della chat",
+      deleteConfirm: {
+        header: 'Elimina chat',
+        message: 'Eliminare questa chat? I messaggi resteranno visibili all\'altra persona.',
+        accept: 'Elimina',
+        reject: 'Annulla',
+        dontAskAgain: 'Non chiederlo più',
+      },
     },
     friends: {
       title: 'Amici',

@@ -33,7 +33,7 @@ export const useTitlesStore = defineStore('titles', {
     progress: (state) => (titleId: string) => {
       const episodes = state.episodesByTitle[titleId] ?? []
       if (episodes.length === 0) return { watched: 0, total: 0, percent: 0 }
-      const watched = episodes.filter((e) => e.watched).length
+      const watched = episodes.filter((e) => e.watch_count > 0).length
       return { watched, total: episodes.length, percent: Math.round((watched / episodes.length) * 100) }
     },
   },
@@ -139,10 +139,11 @@ export const useTitlesStore = defineStore('titles', {
       return data
     },
 
-    async setEpisodeWatched(titleId: string, episodeId: string, watched: boolean) {
+    async setEpisodeWatchCount(titleId: string, episodeId: string, count: number) {
+      const clamped = Math.max(0, count)
       const { data, error } = await supabase
         .from('episodes')
-        .update({ watched })
+        .update({ watch_count: clamped })
         .eq('id', episodeId)
         .select()
         .single()
@@ -155,11 +156,17 @@ export const useTitlesStore = defineStore('titles', {
       return data
     },
 
+    async setTitleWatchCount(id: string, count: number) {
+      const clamped = Math.max(0, count)
+      const status: TitleStatus = clamped > 0 ? 'completed' : 'plan_to_watch'
+      return this.updateTitle(id, { watch_count: clamped, status })
+    },
+
     async recomputeStatus(titleId: string) {
       const title = this.titles.find((t) => t.id === titleId)
       if (!title || title.status === 'dropped') return
       const episodes = this.episodesByTitle[titleId] ?? []
-      const watched = episodes.filter((e) => e.watched).length
+      const watched = episodes.filter((e) => e.watch_count > 0).length
       const total = episodes.length
       const next: TitleStatus =
         total === 0 || watched === 0 ? 'plan_to_watch' : watched === total ? 'completed' : 'watching'
@@ -174,10 +181,10 @@ export const useTitlesStore = defineStore('titles', {
       const title = this.titles.find((t) => t.id === id)
       if (!title) return
       if (title.type === 'movie') {
-        return this.updateTitle(id, { status: 'plan_to_watch' })
+        return this.updateTitle(id, { status: title.watch_count > 0 ? 'completed' : 'plan_to_watch' })
       }
       const episodes = this.episodesByTitle[id] ?? (await this.fetchEpisodes(id))
-      const watched = episodes.filter((e) => e.watched).length
+      const watched = episodes.filter((e) => e.watch_count > 0).length
       const total = episodes.length
       const next: TitleStatus = total === 0 || watched === 0 ? 'plan_to_watch' : watched === total ? 'completed' : 'watching'
       return this.updateTitle(id, { status: next })

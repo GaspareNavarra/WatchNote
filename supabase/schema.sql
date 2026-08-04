@@ -20,6 +20,7 @@ create table if not exists public.titles (
   rating smallint check (rating between 1 and 10),
   external_source text check (external_source in ('tmdb', 'jikan', 'anilist')),
   external_id text,
+  watch_count int not null default 0 check (watch_count >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -33,6 +34,13 @@ alter table public.titles
   add constraint titles_external_source_check
   check (external_source in ('tmdb', 'jikan', 'anilist'));
 
+-- how many times a movie (no episodes of its own) has been watched
+alter table public.titles add column if not exists watch_count int not null default 0;
+alter table public.titles drop constraint if exists titles_watch_count_check;
+alter table public.titles
+  add constraint titles_watch_count_check
+  check (watch_count >= 0);
+
 create index if not exists titles_user_id_idx on public.titles (user_id);
 drop index if exists titles_user_external_unique_idx;
 create unique index if not exists titles_user_external_type_unique_idx
@@ -45,13 +53,33 @@ create table if not exists public.episodes (
   season_number int not null default 1,
   episode_number int not null,
   name text,
-  watched boolean not null default false,
+  watch_count int not null default 0 check (watch_count >= 0),
   watched_at timestamptz,
   created_at timestamptz not null default now(),
   unique (title_id, season_number, episode_number)
 );
 
 create index if not exists episodes_title_id_idx on public.episodes (title_id);
+
+-- Safe to re-run: replace the old boolean "watched" flag with a watch_count,
+-- so an episode (or movie) can be marked as watched more than once (rewatches)
+alter table public.episodes add column if not exists watch_count int not null default 0;
+
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'episodes' and column_name = 'watched'
+  ) then
+    update public.episodes set watch_count = 1 where watched = true and watch_count = 0;
+    alter table public.episodes drop column watched;
+  end if;
+end $$;
+
+alter table public.episodes drop constraint if exists episodes_watch_count_check;
+alter table public.episodes
+  add constraint episodes_watch_count_check
+  check (watch_count >= 0);
 
 -- ============================================================
 -- updated_at trigger for titles
@@ -73,15 +101,16 @@ create trigger titles_set_updated_at
   for each row
   execute function public.set_updated_at();
 
--- keep watched_at in sync with watched flag
+-- keep watched_at in sync with watch_count: bump it on every watch/rewatch,
+-- clear it once the count is reset back to zero (unwatched)
 create or replace function public.set_watched_at()
 returns trigger
 language plpgsql
 as $$
 begin
-  if new.watched and not old.watched then
+  if new.watch_count > coalesce(old.watch_count, 0) then
     new.watched_at = now();
-  elsif not new.watched then
+  elsif new.watch_count = 0 then
     new.watched_at = null;
   end if;
   return new;
@@ -523,6 +552,11 @@ create unique index if not exists conversations_pair_unique_idx
 -- per-side "I've read up to here" markers, used to render WhatsApp-style unread state
 alter table public.conversations add column if not exists user_a_last_read_at timestamptz;
 alter table public.conversations add column if not exists user_b_last_read_at timestamptz;
+
+-- per-side "chat deleted" markers: swiping to delete only hides the chat for that
+-- user; it reappears once a new message arrives after the deletion timestamp.
+alter table public.conversations add column if not exists deleted_by_user_a_at timestamptz;
+alter table public.conversations add column if not exists deleted_by_user_b_at timestamptz;
 
 create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
