@@ -3,6 +3,9 @@ import { useAuthStore } from '../stores/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(_to, _from, savedPosition) {
+    return savedPosition ?? { top: 0 }
+  },
   routes: [
     {
       path: '/login',
@@ -40,6 +43,32 @@ const router = createRouter({
       component: () => import('../views/TitleDetailView.vue'),
       props: true,
       meta: { tab: 'home' },
+    },
+    {
+      path: '/titles/preview/:type/:externalId',
+      name: 'title-preview',
+      component: () => import('../views/TitleDetailView.vue'),
+      props: true,
+      meta: { tab: 'home' },
+    },
+    {
+      path: '/chat',
+      name: 'chat',
+      component: () => import('../views/ChatView.vue'),
+      meta: { tab: 'chat' },
+    },
+    {
+      path: '/chat/friends',
+      name: 'chat-friends',
+      component: () => import('../views/FriendsView.vue'),
+      meta: { tab: 'chat' },
+    },
+    {
+      path: '/chat/with/:friendId',
+      name: 'chat-conversation',
+      component: () => import('../views/ChatConversationView.vue'),
+      props: true,
+      meta: { tab: 'chat' },
     },
     {
       path: '/settings',

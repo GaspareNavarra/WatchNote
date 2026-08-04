@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onActivated, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import InputText from 'primevue/inputtext'
@@ -14,6 +14,8 @@ import type { TitleStatus, TitleType } from '../types/database'
 import type { Categoria, Stato, Titolo } from '../lib/titoliUi'
 import { statoColor } from '../lib/titoliUi'
 import HomeTitleCard from '../components/HomeTitleCard.vue'
+
+defineOptions({ name: 'HomeView' })
 
 const router = useRouter()
 const titlesStore = useTitlesStore()
@@ -57,7 +59,9 @@ const titoli = computed<Titolo[]>(() =>
   })
 )
 
-onMounted(() => {
+// onActivated also fires on the initial mount for KeepAlive'd components (this view is
+// kept alive in App.vue), so this alone covers both the first visit and every return trip.
+onActivated(() => {
   titlesStore.fetchTitles()
   titlesStore.fetchAllEpisodes()
   if (!profileStore.profile) profileStore.fetchProfile()
