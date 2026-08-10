@@ -82,7 +82,7 @@ const variantOptions = computed<{ value: ThemeVariant; label: string; descriptio
 .page {
   max-width: 560px;
   margin: 0 auto;
-  padding: 1.25rem;
+  padding: calc(1.25rem + env(safe-area-inset-top)) 1.25rem 1.25rem;
 }
 
 .group-label {

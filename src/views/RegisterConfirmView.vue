@@ -36,7 +36,7 @@ function goToLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem 1rem;
 }
 
 .confirm-card {
