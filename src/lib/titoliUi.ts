@@ -14,10 +14,10 @@ export interface Titolo {
 }
 
 export const statoColor: Record<Stato, string> = {
-  visto: '#16a34a',
-  in_corso: 'var(--p-primary-color)',
+  visto: 'var(--ok)',
+  in_corso: 'var(--accent)',
   da_vedere: 'var(--stato-da-vedere)',
-  abbandonato: '#ef4444',
+  abbandonato: 'var(--danger)',
 }
 
 export const statoIcon: Record<Stato, string> = {

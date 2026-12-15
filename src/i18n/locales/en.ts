@@ -1,5 +1,6 @@
 export default {
   nav: {
+    label: 'Sections',
     home: 'Home',
     search: 'Search',
     chat: 'Chat',
@@ -48,26 +49,33 @@ export default {
     },
     theme: {
       title: 'Theme',
-      subtitle: 'Appearance, colors and dark mode',
-      modeLabel: 'Mode',
-      colorLabel: 'Color',
-      modes: {
-        light: 'Light',
-        dark: 'Dark',
-      },
-      modeDescriptions: {
-        light: 'Light background, dark text',
-        dark: 'Dark background, light text',
-      },
-      variants: {
-        primary: 'Green',
-        secondary: 'Cyan',
+      subtitle: 'System color, glass and atmosphere',
+      lead: 'How WatchNote looks. Changes apply right away.',
+      colorLabel: 'System color',
+      customColor: 'Custom color',
+      pickYourOwn: 'Or pick your own',
+      pickAria: 'Pick a custom color',
+      hexAria: 'Hex color code',
+      presets: {
         nebula: 'Nebula',
+        sistema: 'System',
+        allarme: 'Alarm',
+        fosforo: 'Phosphor',
+        ambra: 'Amber',
+        ghiaccio: 'Ice',
       },
-      variantDescriptions: {
-        primary: "WatchNote's original green",
-        secondary: 'A cooler cyan blue',
-        nebula: 'Vibrant purple for a different vibe',
+      glassLabel: 'Glass',
+      glassOpacity: 'Panel opacity',
+      glassBlur: 'Blur',
+      atmosphereLabel: 'Atmosphere',
+      depth: 'Screen wall in the background',
+      scan: 'Scanlines',
+      scanHint: 'A light monitor texture across the app',
+      reset: 'Back to the default settings',
+      preview: {
+        title: 'Preview',
+        watching: 'Watching',
+        episode: 'Episode',
       },
     },
     security: {

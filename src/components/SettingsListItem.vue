@@ -70,14 +70,26 @@ withDefaults(
 
 .settings-row.clickable {
   cursor: pointer;
+  transition: background-color .15s;
+}
+
+.settings-row.clickable:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.settings-row.clickable:hover .chevron-icon {
+  stroke: var(--accent);
+  transform: translateX(2px);
 }
 
 .icon-box {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--p-primary-color) 14%, transparent);
-  color: var(--p-primary-color);
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 25%, transparent));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -91,7 +103,7 @@ withDefaults(
 
 .title {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .subtitle {
@@ -108,6 +120,7 @@ withDefaults(
 }
 
 .chevron-icon {
-  stroke: var(--text-secondary);
+  stroke: var(--dim);
+  transition: transform .15s, stroke .15s;
 }
 </style>

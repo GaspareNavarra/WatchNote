@@ -341,7 +341,7 @@ async function onClearAllEpisodes(seasonNumber: number) {
           <span class="progress-card-label">
             {{ t('titleDetail.progressCard.label', { watched: progress.watched, total: progress.total }) }}
           </span>
-          <span class="progress-card-percent">{{ progress.percent }}%</span>
+          <span class="progress-card-percent mono">{{ progress.percent }}%</span>
         </div>
         <ProgressBar :value="progress.percent" :show-value="false" class="progress" />
         <div v-if="effectiveId" class="actions-row in-card">
@@ -468,7 +468,7 @@ async function onClearAllEpisodes(seasonNumber: number) {
   width: 100px;
   height: 150px;
   object-fit: cover;
-  border-radius: 16px;
+  border-radius: 8px;
   flex-shrink: 0;
   box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.5);
 }
@@ -576,7 +576,7 @@ async function onClearAllEpisodes(seasonNumber: number) {
 
 .progress-card {
   border: 1px solid var(--hairline-border);
-  border-radius: 18px;
+  border-radius: 8px;
   background: var(--surface-chip);
   padding: 18px 20px;
   margin-bottom: 1.5rem;
@@ -639,24 +639,20 @@ async function onClearAllEpisodes(seasonNumber: number) {
   padding: 0 16px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--p-primary-color) 70%, white 30%),
-    color-mix(in srgb, var(--p-primary-color) 85%, white 15%)
-  );
-  color: #140f24;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--p-primary-color) 85%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 0 0 transparent;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .add-btn:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 14px 28px -10px color-mix(in srgb, var(--p-primary-color) 95%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 0 0 transparent;
 }
 
 .add-btn:disabled {
@@ -674,7 +670,7 @@ async function onClearAllEpisodes(seasonNumber: number) {
   width: 18px;
   height: 18px;
   border: 2px solid rgba(20, 15, 36, 0.35);
-  border-top-color: #140f24;
+  border-top-color: var(--on-accent);
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
 }

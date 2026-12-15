@@ -323,7 +323,7 @@ const searchButtonLabel = computed(() => (id: string) => {
 .search-field :deep(.p-inputtext) {
   width: 100%;
   height: 48px;
-  border-radius: 16px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--surface-chip) 88%, transparent);
   border: 1px solid color-mix(in srgb, var(--p-primary-color) 22%, transparent);
   color: var(--text-primary);
@@ -375,7 +375,7 @@ const searchButtonLabel = computed(() => (id: string) => {
   gap: 0.65rem;
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--hairline-border);
-  border-radius: 16px;
+  border-radius: 8px;
   background: var(--surface-card);
 }
 
@@ -427,12 +427,8 @@ const searchButtonLabel = computed(() => (id: string) => {
   padding: 8px 16px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--p-primary-color) 70%, white 30%),
-    color-mix(in srgb, var(--p-primary-color) 85%, white 15%)
-  );
-  color: #140f24;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -458,7 +454,7 @@ const searchButtonLabel = computed(() => (id: string) => {
   height: 34px;
   flex-shrink: 0;
   border: 1px solid var(--hairline-border);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--surface-chip);
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -470,18 +466,18 @@ const searchButtonLabel = computed(() => (id: string) => {
 }
 
 .icon-btn-accept {
-  color: #16a34a;
+  color: var(--ok);
 }
 
 .icon-btn-accept:hover:not(:disabled) {
-  background: color-mix(in srgb, #16a34a 16%, transparent);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
 }
 
 .icon-btn-decline {
-  color: #ef4444;
+  color: var(--danger);
 }
 
 .icon-btn-decline:hover:not(:disabled) {
-  background: color-mix(in srgb, #ef4444 16%, transparent);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
 }
 </style>

@@ -316,7 +316,7 @@ function handleLogout() {
 
 .hero-card {
   position: relative;
-  border-radius: 24px;
+  border-radius: 8px;
   padding: 26px 20px 22px;
   margin-bottom: 2rem;
   background: linear-gradient(
@@ -377,7 +377,7 @@ function handleLogout() {
   border-radius: 50%;
   border: 2px solid var(--p-content-background, #fff);
   background: var(--p-primary-color);
-  color: #fff;
+  color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -465,7 +465,7 @@ function handleLogout() {
 }
 
 .edit-panel {
-  border-radius: 20px;
+  border-radius: 8px;
   padding: 1rem;
   margin-bottom: 1.25rem;
   background: var(--surface-card);
@@ -516,7 +516,7 @@ function handleLogout() {
   align-items: center;
   gap: 0.3rem;
   padding: 0.9rem 0.35rem;
-  border-radius: 16px;
+  border-radius: 8px;
   background: var(--surface-chip);
   border: 1px solid var(--hairline-border);
 }
@@ -536,13 +536,13 @@ function handleLogout() {
 
 .security-link {
   border: 1px solid var(--p-content-border-color);
-  border-radius: 20px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
 .logout-section {
   border: 1px solid var(--p-content-border-color);
-  border-radius: 20px;
+  border-radius: 8px;
   padding: 4px;
   margin-top: 1rem;
 }
@@ -552,16 +552,16 @@ function handleLogout() {
   justify-content: center;
   padding: 13px 16px;
   font-weight: 600;
-  border-radius: 16px;
+  border-radius: 8px;
   background: transparent;
   transition: background-color 0.15s ease;
 }
 
 .logout-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--p-red-500, #ef4444) 12%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
 .logout-btn:active:not(:disabled) {
-  background: color-mix(in srgb, var(--p-red-500, #ef4444) 20%, transparent);
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
 }
 </style>

@@ -89,7 +89,7 @@ function openDetail() {
   flex-direction: column;
   gap: 14px;
   padding: 16px;
-  border-radius: 20px;
+  border-radius: 8px;
   background: linear-gradient(
     180deg,
     var(--auth-card-from),
@@ -122,7 +122,7 @@ function openDetail() {
 .poster {
   width: 72px;
   height: 104px;
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
   flex-shrink: 0;
   background: var(--surface-chip);
@@ -189,25 +189,21 @@ function openDetail() {
   width: 100%;
   height: 42px;
   border: none;
-  border-radius: 12px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--p-primary-color) 70%, white 30%),
-    color-mix(in srgb, var(--p-primary-color) 85%, white 15%)
-  );
-  color: #140f24;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--p-primary-color) 85%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 0 0 transparent;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .add-btn:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 14px 28px -10px color-mix(in srgb, var(--p-primary-color) 95%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 0 0 transparent;
 }
 
 .add-btn:disabled {
@@ -232,7 +228,7 @@ function openDetail() {
   width: 18px;
   height: 18px;
   border: 2px solid rgba(20, 15, 36, 0.35);
-  border-top-color: #140f24;
+  border-top-color: var(--on-accent);
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
 }

@@ -120,7 +120,7 @@ function onClearClick() {
     <div class="season-header">
       <h3>{{ t('seasonBlock.title', { number: seasonNumber }) }}</h3>
       <div class="season-actions">
-        <span class="count">{{ watchedCount }}/{{ episodes.length }}</span>
+        <span class="count mono">{{ watchedCount }}/{{ episodes.length }}</span>
         <Button :label="t('seasonBlock.markAll')" link size="small" @click="onMarkAllClick" />
         <Button :label="t('seasonBlock.clear')" link size="small" @click="onClearClick" />
       </div>
@@ -187,7 +187,7 @@ function onClearClick() {
 <style scoped>
 .season {
   border: 1px solid var(--hairline-border);
-  border-radius: 18px;
+  border-radius: 8px;
   padding: 1rem 0.9rem;
   background: var(--surface-card);
 }
@@ -275,7 +275,8 @@ function onClearClick() {
 .watch-badge.watched {
   border-color: transparent;
   background: var(--p-primary-color);
-  color: #fff;
+  color: var(--on-accent);
+  box-shadow: 0 0 14px var(--glow);
 }
 
 .watch-badge.multi {
@@ -354,7 +355,7 @@ function onClearClick() {
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 .popover-action:hover {
@@ -367,11 +368,11 @@ function onClearClick() {
 }
 
 .popover-action-danger {
-  color: var(--p-red-500, #ef4444);
+  color: var(--danger);
 }
 
 .popover-action-danger i {
-  color: var(--p-red-500, #ef4444);
+  color: var(--danger);
 }
 
 .confirm-message {

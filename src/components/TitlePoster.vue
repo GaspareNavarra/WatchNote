@@ -36,7 +36,7 @@ const showProgress = computed(
 .poster {
   position: relative;
   aspect-ratio: 2 / 3;
-  border-radius: 10px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--p-content-hover-background);
 }

@@ -45,21 +45,24 @@ function goBack() {
   justify-content: center;
   width: 42px;
   height: 42px;
-  border: 1px solid var(--hairline-border);
-  border-radius: 13px;
-  background: var(--surface-chip);
-  color: var(--text-primary);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: rgba(231, 229, 247, .04);
+  color: var(--ink);
   font-size: 18px;
   text-decoration: none;
   margin-bottom: 1rem;
-  transition: background-color 0.15s ease;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color .15s, border-color .15s, transform .1s;
 }
 
 .back-btn:hover {
-  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .back-btn:active {
-  background: color-mix(in srgb, var(--p-primary-color) 20%, transparent);
+  transform: scale(.97);
 }
 </style>

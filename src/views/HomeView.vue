@@ -14,6 +14,7 @@ import type { TitleStatus, TitleType } from '../types/database'
 import type { Categoria, Stato, Titolo } from '../lib/titoliUi'
 import { statoColor } from '../lib/titoliUi'
 import HomeTitleCard from '../components/HomeTitleCard.vue'
+import BrandMark from '../components/BrandMark.vue'
 
 defineOptions({ name: 'HomeView' })
 
@@ -124,10 +125,12 @@ function apriDettaglio(t: Titolo) {
 <template>
   <div class="home-screen">
     <header class="home-header">
-      <img src="/logo.png" alt="WatchNote" class="logo-box" />
-      <div class="header-text">
-        <h1>WatchNote</h1>
-        <p>{{ t('home.titleCount', { count: titoli.length }) }}</p>
+      <div class="brand">
+        <BrandMark />
+        <div class="header-text">
+          <h1>WatchNote</h1>
+          <p>{{ t('home.titleCount', { count: titoli.length }) }}</p>
+        </div>
       </div>
       <button type="button" class="profile-avatar-btn" @click="goToProfile">
         <span v-if="profileStore.profile?.nickname" class="profile-nickname">{{ profileStore.profile.nickname }}</span>
@@ -148,19 +151,19 @@ function apriDettaglio(t: Titolo) {
 
       <div class="stats-grid">
         <div class="stat-cell">
-          <span class="stat-value" :style="{ color: statoColor.visto }">{{ stats.visto }}</span>
+          <span class="stat-value mono" :style="{ color: statoColor.visto }">{{ stats.visto }}</span>
           <span class="stat-label">{{ t('home.stats.visto') }}</span>
         </div>
         <div class="stat-cell">
-          <span class="stat-value" :style="{ color: statoColor.in_corso }">{{ stats.in_corso }}</span>
+          <span class="stat-value mono" :style="{ color: statoColor.in_corso }">{{ stats.in_corso }}</span>
           <span class="stat-label">{{ t('home.stats.in_corso') }}</span>
         </div>
         <div class="stat-cell">
-          <span class="stat-value" :style="{ color: statoColor.da_vedere }">{{ stats.da_vedere }}</span>
+          <span class="stat-value mono" :style="{ color: statoColor.da_vedere }">{{ stats.da_vedere }}</span>
           <span class="stat-label">{{ t('home.stats.da_vedere') }}</span>
         </div>
         <div class="stat-cell">
-          <span class="stat-value" :style="{ color: statoColor.abbandonato }">{{ stats.abbandonato }}</span>
+          <span class="stat-value mono" :style="{ color: statoColor.abbandonato }">{{ stats.abbandonato }}</span>
           <span class="stat-label">{{ t('home.stats.abbandonato') }}</span>
         </div>
       </div>
@@ -204,10 +207,9 @@ function apriDettaglio(t: Titolo) {
 
       <div v-else-if="statoAttivo === 'tutti'" class="sections">
         <div v-for="sezione in sezioni" :key="sezione.stato" class="section">
-          <div class="section-heading">
-            <span class="section-chip" :style="{ color: statoColor[sezione.stato], borderColor: statoColor[sezione.stato] }">
-              {{ sezione.label }}
-            </span>
+          <div class="section-heading" :style="{ '--sc': statoColor[sezione.stato] }">
+            <h2 class="section-title">{{ sezione.label }}</h2>
+            <span class="section-count mono">{{ sezione.items.length }}</span>
           </div>
           <div class="cards-grid">
             <HomeTitleCard v-for="t in sezione.items" :key="t.id" :t="t" @click="apriDettaglio(t)" />
@@ -223,57 +225,63 @@ function apriDettaglio(t: Titolo) {
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 .home-screen {
-  --bg-primary-text: var(--text-primary);
-  --bg-muted-text: var(--text-secondary);
-  --bg-accent: var(--p-primary-color);
-  --bg-border: var(--hairline-border);
-  --bg-chip: var(--surface-chip);
-  --bg-card: var(--surface-overlay);
+  --bg-primary-text: var(--ink);
+  --bg-muted-text: var(--dim);
+  --bg-accent: var(--accent);
+  --bg-border: var(--edge-soft);
+  --bg-chip: rgba(231, 229, 247, .04);
+  --bg-card: var(--deep);
 
   position: relative;
-  min-height: 100dvh;
-  font-family: 'Inter', system-ui, sans-serif;
-  color: var(--bg-primary-text);
-  background: var(--app-gradient);
+  min-height: calc(100dvh - var(--top-h));
+  color: var(--ink);
 }
 
+/* testata come quella di Cardinal sul telefono: piena, marchio del colore di sistema */
 .home-header {
   position: sticky;
-  top: 0;
+  top: var(--top-h);
   z-index: 20;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: calc(0.85rem + env(safe-area-inset-top)) 1.1rem 0.85rem;
-  background: var(--glass-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--bg-border);
+  padding: calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 12px) + 12px) 1.1rem 12px;
+  background: var(--void);
+  border-bottom: 1px solid var(--edge-soft);
 }
 
-.logo-box {
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  object-fit: cover;
-  display: block;
+.home-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 5%, transparent));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .header-text h1 {
   margin: 0;
   font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--bg-primary-text);
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-shadow: 0 0 18px var(--glow);
+  line-height: 1.1;
 }
 
 .header-text p {
-  margin: 0.1rem 0 0;
+  margin: 0.15rem 0 0;
   font-size: 0.78rem;
-  color: var(--bg-muted-text);
+  color: var(--dim);
 }
 
 .profile-avatar-btn {
@@ -287,24 +295,50 @@ function apriDettaglio(t: Titolo) {
   padding: 0;
   cursor: pointer;
   max-width: 45%;
+  color: var(--ink);
 }
 
 .profile-nickname {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--bg-primary-text);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .profile-avatar-btn :deep(.p-avatar) {
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  background: var(--bg-chip);
-  color: var(--bg-primary-text);
+  width: 38px;
+  height: 38px;
+  background: color-mix(in srgb, var(--accent) 22%, rgba(10, 11, 26, .6));
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
   line-height: 0;
+}
+
+/* su computer marchio e nome sono già nella testata in alto */
+@media (min-width: 861px) {
+  .brand :deep(.brand-mark),
+  .header-text h1 {
+    display: none;
+  }
+  .home-header {
+    background: color-mix(in srgb, var(--void) 88%, transparent);
+    -webkit-backdrop-filter: blur(var(--blur));
+    backdrop-filter: blur(var(--blur));
+  }
+  .home-header,
+  .home-content {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .home-header {
+    border-bottom: 0;
+  }
+  .home-header::before {
+    display: none;
+  }
 }
 
 .home-content {
@@ -322,13 +356,7 @@ function apriDettaglio(t: Titolo) {
 
 .search-input {
   width: 100%;
-  background: var(--bg-chip);
-  border: 1px solid var(--bg-border);
-  color: var(--bg-primary-text);
-}
-
-.search-input::placeholder {
-  color: var(--bg-muted-text);
+  height: 44px;
 }
 
 .stats-grid {
@@ -341,22 +369,25 @@ function apriDettaglio(t: Titolo) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.75rem 0.25rem;
-  border-radius: 12px;
-  background: var(--bg-chip);
-  border: 1px solid var(--bg-border);
+  gap: 0.3rem;
+  padding: 0.8rem 0.25rem 0.7rem;
+  border-radius: 6px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  border: 1px solid var(--edge);
 }
 
 .stat-value {
-  font-size: 1.35rem;
-  font-weight: 800;
+  font-size: 1.4rem;
+  font-weight: 500;
   line-height: 1;
+  text-shadow: 0 0 14px currentColor;
 }
 
 .stat-label {
-  font-size: 0.68rem;
-  color: var(--bg-muted-text);
+  font-size: 0.7rem;
+  color: var(--dim);
   text-align: center;
 }
 
@@ -371,15 +402,25 @@ function apriDettaglio(t: Titolo) {
   flex-direction: column;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.55rem 0.25rem;
-  border-radius: 12px;
-  border: 1px solid var(--bg-border);
-  background: var(--bg-chip);
-  color: var(--bg-muted-text);
-  font-size: 0.72rem;
-  font-family: inherit;
+  padding: 0.6rem 0.25rem;
+  border-radius: 4px;
+  border: 1px solid var(--edge);
+  background: rgba(231, 229, 247, .04);
+  color: var(--dim);
+  font-size: 0.75rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  touch-action: manipulation;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform .1s;
+}
+
+.category-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.category-btn:active {
+  transform: scale(.97);
 }
 
 .category-btn i {
@@ -387,38 +428,35 @@ function apriDettaglio(t: Titolo) {
 }
 
 .category-btn.active {
-  background: var(--bg-accent);
-  border-color: var(--bg-accent);
-  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .status-row {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-}
-
-.status-row::-webkit-scrollbar {
-  display: none;
+  padding: 2px 2px 4px;
+  margin: 0 -2px;
 }
 
 .status-chip {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.85rem;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
   border-radius: 999px;
-  border: 1px solid var(--bg-border);
-  background: var(--bg-chip);
-  color: var(--bg-muted-text);
-  font-size: 0.75rem;
-  font-family: inherit;
+  border: 1px solid var(--edge-soft);
+  background: rgba(231, 229, 247, .03);
+  color: var(--dim);
+  font-size: 0.78rem;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  touch-action: manipulation;
+  transition: background-color 0.15s, color 0.15s, border-color .15s;
 }
 
 .status-chip .dot {
@@ -426,11 +464,14 @@ function apriDettaglio(t: Titolo) {
   height: 7px;
   border-radius: 999px;
   flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
 }
 
 .status-chip.active {
-  background: color-mix(in srgb, var(--bg-primary-text) 14%, transparent);
-  color: var(--bg-primary-text);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .empty-state {
@@ -439,17 +480,18 @@ function apriDettaglio(t: Titolo) {
   align-items: center;
   gap: 0.6rem;
   padding: 3rem 0;
-  color: var(--bg-muted-text);
+  color: var(--dim);
 }
 
 .empty-state i {
   font-size: 2rem;
+  color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .sections {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 .section {
@@ -458,25 +500,55 @@ function apriDettaglio(t: Titolo) {
   gap: 0.75rem;
 }
 
+/* titolo della sezione con il segno dello stato, come le mensole di Cardinal */
 .section-heading {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--sc) 35%, transparent);
+  box-shadow: 0 8px 14px -12px var(--sc);
 }
 
-.section-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.3rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid;
-  background: var(--bg-chip);
-  font-size: 0.75rem;
-  font-weight: 700;
+.section-heading::before {
+  content: '';
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--sc);
+  box-shadow: 0 0 10px var(--sc);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.section-count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--sc);
 }
 
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.85rem;
+}
+
+@media (min-width: 600px) {
+  .cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .home-content {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .cards-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 </style>
