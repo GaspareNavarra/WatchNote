@@ -564,4 +564,15 @@ function handleLogout() {
 .logout-btn:active:not(:disabled) {
   background: color-mix(in srgb, var(--danger) 20%, transparent);
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .page {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+  .stats-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
 </style>

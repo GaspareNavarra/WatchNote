@@ -195,4 +195,17 @@ function formatDate(iso: string) {
   font-size: 0.75rem;
   color: var(--p-text-muted-color);
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .page {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+  .history-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+    align-items: start;
+  }
+}
 </style>

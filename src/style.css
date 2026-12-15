@@ -48,6 +48,8 @@
 
   /* spazio della barra in alto (solo su computer, vedi App.vue) */
   --top-h: 0px;
+  /* margine ai lati delle pagine: su computer è lo stesso della testata, così tutto si allinea */
+  --page-x: 1.25rem;
 
   font: 16px/1.5 var(--f-ui);
   color-scheme: dark;
@@ -333,4 +335,11 @@ input[type='range']::-moz-range-thumb {
 .p-progressbar-value {
   background: var(--accent);
   box-shadow: 0 0 10px var(--glow);
+}
+
+/* ---------- Su computer le pagine prendono tutta la larghezza ---------- */
+@media (min-width: 861px) {
+  :root {
+    --page-x: clamp(16px, 4vw, 40px);
+  }
 }

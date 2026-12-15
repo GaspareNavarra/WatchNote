@@ -317,10 +317,11 @@ function apriDettaglio(t: Titolo) {
   line-height: 0;
 }
 
-/* su computer marchio e nome sono già nella testata in alto */
+/* su computer marchio, nome e foto profilo sono già nella testata in alto */
 @media (min-width: 861px) {
   .brand :deep(.brand-mark),
-  .header-text h1 {
+  .header-text h1,
+  .profile-avatar-btn {
     display: none;
   }
   .home-header {
@@ -328,13 +329,9 @@ function apriDettaglio(t: Titolo) {
     -webkit-backdrop-filter: blur(var(--blur));
     backdrop-filter: blur(var(--blur));
   }
-  .home-header,
-  .home-content {
-    max-width: 720px;
-    margin: 0 auto;
-  }
   .home-header {
     border-bottom: 0;
+    padding-inline: var(--page-x);
   }
   .home-header::before {
     display: none;
@@ -546,9 +543,26 @@ function apriDettaglio(t: Titolo) {
   }
 }
 
-@media (min-width: 1100px) {
+/* su computer tutta la larghezza: numeri e categorie affiancati, le altre righe da un lato all'altro */
+@media (min-width: 861px) {
+  .home-content {
+    max-width: none;
+    padding-inline: var(--page-x);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem 1.5rem;
+  }
+  .home-content > * {
+    grid-column: 1 / -1;
+  }
+  .home-content > .stats-grid {
+    grid-column: 1;
+  }
+  .home-content > .category-row {
+    grid-column: 2;
+  }
   .cards-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   }
 }
 </style>

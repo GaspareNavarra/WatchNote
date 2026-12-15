@@ -412,4 +412,17 @@ async function confirmDelete() {
 .reason-field :deep(textarea) {
   width: 100%;
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .page {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+  .ticket-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+    align-items: start;
+  }
+}
 </style>

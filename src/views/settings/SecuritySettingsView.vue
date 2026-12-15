@@ -369,4 +369,21 @@ async function handleUpdatePassword() {
     transform: rotate(360deg);
   }
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .page {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+  /* i tre campi in fila */
+  .form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 20px;
+  }
+  .form > :not(.field) {
+    grid-column: 1 / -1;
+  }
+}
 </style>

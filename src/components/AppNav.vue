@@ -7,6 +7,7 @@ import { useChatStore } from '../stores/chat'
 import { useFriendsStore } from '../stores/friends'
 import { useAuthStore } from '../stores/auth'
 import { useNotificationsStore } from '../stores/notifications'
+import { useProfileStore } from '../stores/profile'
 import type { MessageRow } from '../types/database'
 import BrandMark from './BrandMark.vue'
 
@@ -22,6 +23,13 @@ const chatStore = useChatStore()
 const friendsStore = useFriendsStore()
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
+const profileStore = useProfileStore()
+
+// Foto profilo in alto a destra (solo su computer: sul telefono la home ha la sua)
+const avatarError = ref(false)
+const avatarUrl = computed(() => (avatarError.value ? null : profileStore.profile?.avatar_url ?? null))
+watch(() => profileStore.profile?.avatar_url, () => (avatarError.value = false))
+const profileActive = computed(() => route.name === 'settings-account')
 
 // Icone a tratto come quelle di Cardinal (24×24, stroke currentColor)
 const items = computed(() => [
@@ -111,6 +119,7 @@ onMounted(() => {
   // i caratteri cambiano la larghezza delle voci: si misura di nuovo quando sono pronti
   document.fonts?.ready.then(() => moveMark(true))
   nextTick(() => moveMark(true))
+  if (!profileStore.profile) profileStore.fetchProfile()
   chatStore.fetchConversations()
   friendsStore.fetchFriends()
   friendsStore.fetchIncomingRequests()
@@ -153,6 +162,20 @@ onUnmounted(() => {
         <span>{{ item.label }}</span>
       </RouterLink>
     </nav>
+
+    <RouterLink
+      :to="{ name: 'settings-account' }"
+      class="me"
+      :class="{ active: profileActive }"
+      :aria-label="t('settings.account.title')"
+      :aria-current="profileActive ? 'page' : undefined"
+    >
+      <span v-if="profileStore.profile?.nickname" class="me-name">{{ profileStore.profile.nickname }}</span>
+      <span class="me-pic">
+        <img v-if="avatarUrl" :src="avatarUrl" alt="" @error="avatarError = true" />
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg>
+      </span>
+    </RouterLink>
   </header>
 </template>
 
@@ -204,6 +227,64 @@ onUnmounted(() => {
   text-transform: uppercase;
   color: var(--ink);
   text-shadow: 0 0 18px var(--glow);
+}
+
+/* ---------- Profilo, in alto a destra ---------- */
+.me {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 3px 3px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color .2s, background-color .2s;
+}
+.me:hover,
+.me.active {
+  border-color: var(--edge);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.me-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .875rem;
+  font-weight: 500;
+}
+.me-pic {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 22%, rgba(10, 11, 26, .6));
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.me.active .me-pic {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--void), 0 0 0 4px var(--accent), 0 0 18px var(--glow);
+}
+.me-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.me-pic svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
 }
 
 /* ---------- Menu ---------- */
@@ -309,7 +390,8 @@ onUnmounted(() => {
   .top {
     display: contents;
   }
-  .brand {
+  .brand,
+  .me {
     display: none;
   }
   .nav {

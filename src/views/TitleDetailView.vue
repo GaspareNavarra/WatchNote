@@ -680,4 +680,30 @@ async function onClearAllEpisodes(seasonNumber: number) {
     transform: rotate(360deg);
   }
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .detail {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+  /* serie e anime: scheda e avanzamento a sinistra, stagioni a destra */
+  .detail:has(> .seasons) {
+    display: grid;
+    grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+  .detail:has(> .seasons) > * {
+    grid-column: 1;
+  }
+  .detail:has(> .seasons) > :first-child {
+    grid-column: 1 / -1;
+  }
+  .detail > .seasons {
+    grid-column: 2;
+    grid-row: 2 / span 12;
+    margin-top: 0;
+  }
+}
 </style>

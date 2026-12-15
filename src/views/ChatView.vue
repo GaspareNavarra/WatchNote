@@ -520,4 +520,12 @@ function isUnread(conversation: ChatEntry): boolean {
   color: var(--text-primary);
   cursor: pointer;
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .page {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+}
 </style>

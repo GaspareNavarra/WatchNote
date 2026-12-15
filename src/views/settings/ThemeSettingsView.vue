@@ -368,4 +368,33 @@ function onRange(key: 'glass' | 'blur' | 'depth', e: Event) {
     grid-template-columns: repeat(6, 1fr);
   }
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .page {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+  /* colore a sinistra, vetro e atmosfera a destra */
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: start;
+  }
+  .page > * {
+    grid-column: 1 / -1;
+  }
+  .page > .card:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+  .page > .card:nth-of-type(2),
+  .page > .card:nth-of-type(3) {
+    grid-column: 2;
+  }
+  .page > .reset {
+    justify-self: start;
+  }
+}
 </style>

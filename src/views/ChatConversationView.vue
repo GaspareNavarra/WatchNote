@@ -463,4 +463,12 @@ function formatTime(iso: string) {
   opacity: 0.6;
   cursor: default;
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .conversation-page {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+}
 </style>

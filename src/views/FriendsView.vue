@@ -480,4 +480,12 @@ const searchButtonLabel = computed(() => (id: string) => {
 .icon-btn-decline:hover:not(:disabled) {
   background: color-mix(in srgb, var(--danger) 16%, transparent);
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .page {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+}
 </style>

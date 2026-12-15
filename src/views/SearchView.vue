@@ -194,4 +194,16 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
   flex-direction: column;
   gap: 1rem;
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .search-view {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+  .results-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  }
+}
 </style>

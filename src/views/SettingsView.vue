@@ -632,4 +632,27 @@ async function selectLanguage(value: AppLocale) {
   border-color: color-mix(in srgb, var(--p-primary-color) 50%, transparent);
   background: color-mix(in srgb, var(--p-primary-color) 14%, transparent);
 }
+
+/* su computer la pagina prende tutta la larghezza */
+@media (min-width: 861px) {
+  .header,
+  .content {
+    max-width: none;
+    padding-inline: var(--page-x);
+  }
+  /* gruppi affiancati: Generali e Sessione a sinistra, Preferenze a destra */
+  .content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+    align-items: start;
+  }
+  .content > :nth-child(1) { grid-area: 1 / 1; }
+  .content > :nth-child(2) { grid-area: 2 / 1; }
+  .content > :nth-child(3) { grid-area: 1 / 2; margin-top: 10px; }
+  .content > :nth-child(4) { grid-area: 2 / 2 / span 3; }
+  .content > :nth-child(5) { grid-area: 3 / 1; }
+  .content > :nth-child(6) { grid-area: 4 / 1; }
+  .content > :nth-child(7) { grid-area: 5 / 1 / auto / -1; }
+}
 </style>
