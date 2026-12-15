@@ -320,7 +320,7 @@ function isUnread(conversation: ChatEntry): boolean {
   width: 42px;
   height: 42px;
   border: 1px solid var(--hairline-border);
-  border-radius: 13px;
+  border-radius: 6px;
   background: var(--surface-chip);
   color: var(--text-primary);
   font-size: 18px;
@@ -340,7 +340,7 @@ function isUnread(conversation: ChatEntry): boolean {
   height: 18px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--p-red-500, #ef4444);
+  background: var(--danger);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -374,12 +374,8 @@ function isUnread(conversation: ChatEntry): boolean {
   padding: 10px 20px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--p-primary-color) 70%, white 30%),
-    color-mix(in srgb, var(--p-primary-color) 85%, white 15%)
-  );
-  color: #140f24;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -396,7 +392,7 @@ function isUnread(conversation: ChatEntry): boolean {
 
 .swipe-item {
   position: relative;
-  border-radius: 18px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -421,7 +417,7 @@ function isUnread(conversation: ChatEntry): boolean {
   align-items: center;
   justify-content: center;
   border: none;
-  background: var(--p-red-500, #ef4444);
+  background: var(--danger);
   color: #fff;
   font-size: 1.15rem;
   cursor: pointer;
@@ -435,7 +431,7 @@ function isUnread(conversation: ChatEntry): boolean {
   gap: 0.75rem;
   padding: 0.75rem;
   border: 1px solid var(--hairline-border);
-  border-radius: 18px;
+  border-radius: 8px;
   background: var(--surface-card);
   cursor: pointer;
   text-align: left;

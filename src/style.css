@@ -1,80 +1,94 @@
+/* ============================================================
+   WatchNote, tema in stile Cardinal
+   Fondo "notte d'archivio" indaco, testo ghiaccio, vetro regolabile,
+   accento di sistema a scelta (stores/theme.ts scrive --accent, --on-accent,
+   --glass-a, --blur e --depth su <html>).
+   ============================================================ */
+
 :root {
-  font: 16px/145% system-ui, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light dark;
-  font-synthesis: none;
+  --void: #0A0B1A;
+  --deep: #12142A;
+  --ink: #E7E5F7;
+  --dim: #9896B8;
+  --faint: #6E6C96;
+  --accent: #9D8CFF;
+  --on-accent: #0A0B1A;
+  --danger: #FF6B8B;
+  --ok: #6FE3A2;
+
+  --glass-a: .5;
+  --blur: 16px;
+  --depth: .6;
+
+  --panel: rgba(18, 20, 42, var(--glass-a));
+  --panel-strong: rgba(14, 15, 32, calc(var(--glass-a) + .3));
+  --edge: color-mix(in srgb, var(--accent) 24%, transparent);
+  --edge-soft: rgba(231, 229, 247, .08);
+  --glow: color-mix(in srgb, var(--accent) 45%, transparent);
+
+  --f-ui: 'Chakra Petch', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* nomi usati dalle pagine, ora presi dal tema */
+  --text-primary: var(--ink);
+  --text-secondary: var(--dim);
+  --text-muted: var(--faint);
+  --hairline-border: var(--edge-soft);
+  --divider-color: rgba(231, 229, 247, .06);
+  --surface-card: var(--panel);
+  --surface-chip: rgba(231, 229, 247, .04);
+  --surface-overlay: var(--deep);
+  --glass-bg: var(--panel-strong);
+  --glass-border: var(--edge);
+  --glass-shadow: rgba(0, 0, 0, .5);
+  --auth-card-from: var(--panel);
+  --auth-card-to: var(--panel-strong);
+  --app-gradient: transparent;
+  --stato-da-vedere: #C9C7E3;
+
+  /* spazio della barra in alto (solo su computer, vedi App.vue) */
+  --top-h: 0px;
+
+  font: 16px/1.5 var(--f-ui);
+  color-scheme: dark;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  --app-gradient: linear-gradient(170deg, #e9f8f1 0%, #f4fbf7 52%, #ffffff 100%);
-}
-
-:root[data-variant='secondary'] {
-  --app-gradient: linear-gradient(170deg, #e7f1fb 0%, #f2f8fd 52%, #ffffff 100%);
-}
-
-:root[data-variant='nebula'] {
-  --app-gradient: linear-gradient(170deg, #f3eaff 0%, #f8f4fd 52%, #ffffff 100%);
-}
-
-:root.dark-mode {
-  --app-gradient: linear-gradient(170deg, #0e1e18 0%, #0f0c16 52%, #080709 100%);
-}
-
-:root.dark-mode[data-variant='secondary'] {
-  --app-gradient: linear-gradient(170deg, #0a1524 0%, #0f0c16 52%, #080709 100%);
-}
-
-:root.dark-mode[data-variant='nebula'] {
-  --app-gradient: linear-gradient(170deg, #1a1426 0%, #0f0c16 52%, #080709 100%);
-}
-
-:root {
-  --glass-bg: rgba(255, 255, 255, 0.82);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-shadow: rgba(0, 0, 0, 0.18);
-
-  --text-primary: #17151f;
-  --text-secondary: #5f597a;
-  --text-muted: #8a8398;
-  --hairline-border: rgba(0, 0, 0, 0.12);
-  --divider-color: rgba(0, 0, 0, 0.08);
-  --surface-card: rgba(255, 255, 255, 0.7);
-  --surface-chip: rgba(0, 0, 0, 0.045);
-  --surface-overlay: #ffffff;
-  --auth-card-from: rgba(255, 255, 255, 0.82);
-  --auth-card-to: rgba(255, 255, 255, 0.92);
-  --stato-da-vedere: #475569;
-}
-
-:root.dark-mode {
-  --glass-bg: rgba(18, 16, 24, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-shadow: rgba(0, 0, 0, 0.45);
-
-  --text-primary: #ffffff;
-  --text-secondary: #8f88a8;
-  --text-muted: #6f6890;
-  --hairline-border: rgba(255, 255, 255, 0.08);
-  --divider-color: rgba(255, 255, 255, 0.06);
-  --surface-card: rgba(255, 255, 255, 0.035);
-  --surface-chip: rgba(255, 255, 255, 0.05);
-  --surface-overlay: #16131f;
-  --auth-card-from: rgba(28, 23, 45, 0.92);
-  --auth-card-to: rgba(17, 14, 29, 0.94);
-  --stato-da-vedere: #f1f5f9;
 }
 
 * {
   box-sizing: border-box;
 }
 
+/* Barre di scorrimento mai visibili (come in Cardinal) */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
 body {
   margin: 0;
-  min-height: 100vh;
-  background: var(--app-gradient);
-  background-attachment: fixed;
-  color: var(--p-text-color);
+  min-height: 100dvh;
+  padding-top: var(--top-h);
+  background: var(--void);
+  color: var(--ink);
+  font-family: var(--f-ui);
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 h1,
@@ -82,8 +96,241 @@ h2,
 h3 {
   font-weight: 600;
   margin: 0 0 0.5rem;
+  letter-spacing: -.01em;
 }
 
 a {
-  color: var(--p-primary-color);
+  color: var(--accent);
+}
+
+.mono {
+  font-family: var(--f-mono);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* ---------- Sfondo: la sala degli schermi nella nebbia ---------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bd-glow {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 30% at 50% 8%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    radial-gradient(35% 40% at 85% 70%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(30% 35% at 10% 60%, rgba(64, 90, 200, .16), transparent 70%);
+  opacity: calc(.4 + var(--depth) * .6);
+}
+
+/* una parete di schermi lontani: riquadri sottili del colore di sistema, in prospettiva */
+.bd-screens {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 55%, var(--ink));
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='60'%3E%3Crect x='4.5' y='4.5' width='83' height='47' rx='2' fill='none' stroke='%23000' stroke-opacity='.55'/%3E%3Crect x='8' y='8' width='76' height='40' fill='%23000' fill-opacity='.05'/%3E%3C/svg%3E") 0 0 / 92px 60px repeat,
+    linear-gradient(to bottom, transparent 0%, #000 22%, #000 42%, transparent 78%);
+  -webkit-mask-composite: source-in;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='60'%3E%3Crect x='4.5' y='4.5' width='83' height='47' rx='2' fill='none' stroke='%23000' stroke-opacity='.55'/%3E%3Crect x='8' y='8' width='76' height='40' fill='%23000' fill-opacity='.05'/%3E%3C/svg%3E") 0 0 / 92px 60px repeat,
+    linear-gradient(to bottom, transparent 0%, #000 22%, #000 42%, transparent 78%);
+  mask-composite: intersect;
+  opacity: calc(var(--depth) * .16);
+  transform: perspective(900px) rotateX(8deg) scale(1.15);
+  transform-origin: 50% 0;
+}
+
+.bd-floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -10%;
+  height: 55%;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, transparent) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 30%, transparent) 0 1px, transparent 1px 64px);
+  transform: perspective(380px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  opacity: calc(var(--depth) * .35);
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 75%);
+  mask-image: linear-gradient(to top, #000 10%, transparent 75%);
+}
+
+/* linee di scansione facoltative */
+html.scan body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px);
+  transform: translateZ(0);
+}
+
+/* ---------- Vetro ---------- */
+.glass {
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+
+/* ---------- Controlli in stile Cardinal (Tema, ecc.) ---------- */
+.c-field {
+  height: 42px;
+  padding: 0 12px;
+  background: rgba(10, 11, 26, .45);
+  border: 1px solid var(--edge-soft);
+  border-radius: 4px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s;
+}
+.c-field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--p, 50%), rgba(231, 229, 247, .12) var(--p, 50%));
+  border-radius: 2px;
+}
+input[type='range']::-moz-range-track {
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--p, 50%), rgba(231, 229, 247, .12) var(--p, 50%));
+  border-radius: 2px;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border-radius: 3px;
+  background: var(--ink);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 12px var(--glow);
+  transform: rotate(45deg);
+}
+input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--ink);
+  border: 2px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.c-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+.c-switch small {
+  display: block;
+  color: var(--dim);
+  font-size: .78rem;
+}
+.c-switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border-radius: 999px;
+  background: rgba(231, 229, 247, .12);
+  position: relative;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+.c-switch input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform .2s;
+}
+.c-switch input:checked {
+  background: var(--accent);
+}
+.c-switch input:checked::after {
+  transform: translateX(20px);
+  background: var(--on-accent);
+}
+
+/* ---------- Componenti PrimeVue sul vetro ---------- */
+.p-button {
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.p-button:not(.p-button-text):not(.p-button-outlined):not(.p-button-secondary):not(.p-button-danger):not(.p-button-link) {
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.p-toast-message {
+  background: var(--panel-strong) !important;
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  border: 1px solid var(--edge) !important;
+  color: var(--ink) !important;
+}
+.p-dialog,
+.p-confirmdialog {
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  background: var(--panel-strong) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 40px color-mix(in srgb, var(--accent) 12%, transparent) !important;
+}
+.p-dialog-mask {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* barra di avanzamento PrimeVue: sottile e luminosa, come in Cardinal */
+.p-progressbar {
+  background: rgba(231, 229, 247, .1);
+}
+.p-progressbar-value {
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--glow);
 }

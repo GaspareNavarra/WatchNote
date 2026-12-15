@@ -466,30 +466,29 @@ async function selectLanguage(value: AppLocale) {
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 .settings-screen {
-  min-height: 100dvh;
-  font-family: 'Inter', system-ui, sans-serif;
-  color: var(--text-primary);
-  background: var(--app-gradient);
+  min-height: calc(100dvh - var(--top-h));
+  color: var(--ink);
 }
 
 .header {
+  max-width: 480px;
+  margin: 0 auto;
   padding: calc(26px + env(safe-area-inset-top)) 22px 18px;
 }
 
 .header h1 {
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
 .header p {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--dim);
+  margin: 8px 0 0;
 }
 
 .content {
@@ -499,12 +498,10 @@ async function selectLanguage(value: AppLocale) {
 }
 
 .group-label {
-  font-size: 12px;
+  font-size: 1.05rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin: 10px 8px 10px;
+  color: var(--ink);
+  margin: 10px 2px 12px;
 }
 
 .group-label:not(:first-child) {
@@ -512,18 +509,19 @@ async function selectLanguage(value: AppLocale) {
 }
 
 .card {
-  background: var(--surface-card);
-  border: 1px solid var(--hairline-border);
-  border-radius: 20px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
   overflow: hidden;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
 }
 
 .version {
   text-align: center;
+  font-family: var(--f-mono);
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--faint);
   margin: 26px 0 8px;
 }
 
@@ -540,22 +538,23 @@ async function selectLanguage(value: AppLocale) {
   justify-content: center;
   padding: 13px 16px;
   font-weight: 600;
-  border-radius: 16px;
+  border-radius: 4px;
   background: transparent;
   transition: background-color 0.15s ease;
 }
 
 .logout-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--p-red-500, #ef4444) 12%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
 .logout-btn:active:not(:disabled) {
-  background: color-mix(in srgb, var(--p-red-500, #ef4444) 20%, transparent);
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
 }
 
 .requests-badge {
-  background: rgba(155, 127, 230, 0.18);
-  color: #cbb9ff;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-family: var(--f-mono);
   font-size: 12px;
   font-weight: 700;
   padding: 3px 9px;
@@ -565,8 +564,8 @@ async function selectLanguage(value: AppLocale) {
 }
 
 .notif-switch :deep(.p-toggleswitch-slider) {
-  background: var(--surface-chip);
-  border: 1px solid var(--hairline-border);
+  background: rgba(231, 229, 247, .12);
+  border: 0;
 }
 
 .notif-switch.p-toggleswitch-checked :deep(.p-toggleswitch-slider) {
@@ -574,12 +573,19 @@ async function selectLanguage(value: AppLocale) {
 }
 
 .notif-switch :deep(.p-toggleswitch-handle) {
-  background: #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.notif-switch.p-toggleswitch-checked :deep(.p-toggleswitch-handle) {
+  background: var(--on-accent);
+}
+
+.notif-switch.p-toggleswitch-checked :deep(.p-toggleswitch-slider) {
+  box-shadow: 0 0 14px var(--glow);
 }
 
 .language-dialog {
-  font-family: 'Inter', system-ui, sans-serif;
 }
 
 .language-dialog :deep(.p-dialog) {
@@ -610,7 +616,7 @@ async function selectLanguage(value: AppLocale) {
   min-height: 44px;
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--hairline-border);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--surface-card);
   color: var(--text-primary);
   font-family: inherit;

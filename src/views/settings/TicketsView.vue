@@ -316,7 +316,7 @@ async function confirmDelete() {
 
 .ticket-item {
   border: 1px solid var(--p-content-border-color);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 0.85rem;
 }
 

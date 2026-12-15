@@ -144,7 +144,7 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
 .search-field :deep(.p-inputtext) {
   width: 100%;
   height: 48px;
-  border-radius: 16px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--surface-chip) 88%, transparent);
   border: 1px solid color-mix(in srgb, var(--p-primary-color) 22%, transparent);
   color: var(--text-primary);

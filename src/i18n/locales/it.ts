@@ -1,5 +1,6 @@
 export default {
   nav: {
+    label: 'Sezioni',
     home: 'Home',
     search: 'Cerca',
     chat: 'Chat',
@@ -48,26 +49,33 @@ export default {
     },
     theme: {
       title: 'Tema',
-      subtitle: 'Aspetto, colori e modalità scura',
-      modeLabel: 'Modalità',
-      colorLabel: 'Colore',
-      modes: {
-        light: 'Chiaro',
-        dark: 'Scuro',
-      },
-      modeDescriptions: {
-        light: 'Sfondo chiaro, testo scuro',
-        dark: 'Sfondo scuro, testo chiaro',
-      },
-      variants: {
-        primary: 'Verde',
-        secondary: 'Ciano',
+      subtitle: 'Colore di sistema, vetro e atmosfera',
+      lead: 'Come appare WatchNote. Le modifiche si applicano subito.',
+      colorLabel: 'Colore di sistema',
+      customColor: 'Colore personalizzato',
+      pickYourOwn: 'Oppure un colore a scelta',
+      pickAria: 'Scegli un colore personalizzato',
+      hexAria: 'Codice esadecimale del colore',
+      presets: {
         nebula: 'Nebula',
+        sistema: 'Sistema',
+        allarme: 'Allarme',
+        fosforo: 'Fosforo',
+        ambra: 'Ambra',
+        ghiaccio: 'Ghiaccio',
       },
-      variantDescriptions: {
-        primary: 'Il verde originale di WatchNote',
-        secondary: 'Un blu ciano più freddo',
-        nebula: 'Viola vibrante per un tocco diverso',
+      glassLabel: 'Vetro',
+      glassOpacity: 'Opacità dei pannelli',
+      glassBlur: 'Sfocatura',
+      atmosphereLabel: 'Atmosfera',
+      depth: 'Sala degli schermi sullo sfondo',
+      scan: 'Linee di scansione',
+      scanHint: "Una trama leggera da monitor su tutta l'app",
+      reset: 'Torna alle impostazioni di partenza',
+      preview: {
+        title: 'Anteprima',
+        watching: 'In corso',
+        episode: 'Episodio',
       },
     },
     security: {

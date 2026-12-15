@@ -201,7 +201,7 @@ async function handleUpdatePassword() {
 
 .section-card {
   position: relative;
-  border-radius: 24px;
+  border-radius: 8px;
   padding: 22px 20px 20px;
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
@@ -228,7 +228,7 @@ async function handleUpdatePassword() {
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--p-primary-color) 18%, transparent);
   color: var(--p-primary-color);
 }
@@ -270,7 +270,7 @@ async function handleUpdatePassword() {
   gap: 10px;
   height: 50px;
   padding: 0 14px;
-  border-radius: 14px;
+  border-radius: 6px;
   background: var(--surface-chip);
   border: 1px solid color-mix(in srgb, var(--p-primary-color) 22%, transparent);
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
@@ -282,7 +282,7 @@ async function handleUpdatePassword() {
 }
 
 .input-row-invalid {
-  border-color: color-mix(in srgb, var(--p-red-500) 70%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 70%, transparent);
 }
 
 .input-icon {
@@ -322,7 +322,7 @@ async function handleUpdatePassword() {
 }
 
 .mismatch {
-  color: var(--p-red-500);
+  color: var(--danger);
   font-size: 12px;
 }
 
@@ -333,25 +333,21 @@ async function handleUpdatePassword() {
   width: 100%;
   height: 50px;
   border: none;
-  border-radius: 14px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--p-primary-color) 70%, white 30%),
-    color-mix(in srgb, var(--p-primary-color) 85%, white 15%)
-  );
+  border-radius: 6px;
+  background: var(--accent);
   color: #140f24;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--p-primary-color) 85%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 0 0 transparent;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .submit-btn:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 16px 32px -10px color-mix(in srgb, var(--p-primary-color) 95%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 0 0 transparent;
 }
 
 .submit-btn:disabled {

@@ -253,7 +253,7 @@ function formatTime(iso: string) {
   height: 42px;
   flex-shrink: 0;
   border: 1px solid var(--hairline-border);
-  border-radius: 13px;
+  border-radius: 6px;
   background: var(--surface-chip);
   color: var(--text-primary);
   font-size: 18px;
@@ -315,19 +315,15 @@ function formatTime(iso: string) {
   flex-direction: column;
   gap: 2px;
   padding: 0.55rem 0.75rem;
-  border-radius: 16px;
+  border-radius: 8px;
   background: var(--surface-chip);
   border: 1px solid var(--hairline-border);
 }
 
 .bubble-row-own .bubble {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--p-primary-color) 70%, white 30%),
-    color-mix(in srgb, var(--p-primary-color) 85%, white 15%)
-  );
+  background: var(--accent);
   border: none;
-  color: #140f24;
+  color: var(--on-accent);
 }
 
 .bubble .body {
@@ -339,7 +335,7 @@ function formatTime(iso: string) {
 }
 
 .bubble-row-own .bubble .body {
-  color: #140f24;
+  color: var(--on-accent);
 }
 
 .bubble .time {
@@ -390,7 +386,7 @@ function formatTime(iso: string) {
   left: 0;
   width: 240px;
   padding: 0.6rem;
-  border-radius: 18px;
+  border-radius: 8px;
   border: 1px solid var(--hairline-border);
   background: var(--surface-card);
   box-shadow: 0 8px 24px var(--glass-shadow);
@@ -420,7 +416,7 @@ function formatTime(iso: string) {
   width: 40px;
   height: 40px;
   border: none;
-  border-radius: 10px;
+  border-radius: 6px;
   background: transparent;
   font-size: 1.3rem;
   cursor: pointer;
@@ -457,12 +453,8 @@ function formatTime(iso: string) {
   flex-shrink: 0;
   border: none;
   border-radius: 50%;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--p-primary-color) 70%, white 30%),
-    color-mix(in srgb, var(--p-primary-color) 85%, white 15%)
-  );
-  color: #140f24;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 16px;
   cursor: pointer;
 }

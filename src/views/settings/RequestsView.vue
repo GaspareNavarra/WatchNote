@@ -162,7 +162,7 @@ function formatDate(iso: string) {
 
 .history-item {
   border: 1px solid var(--p-content-border-color);
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 0.75rem;
 }
 

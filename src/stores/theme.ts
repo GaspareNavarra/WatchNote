@@ -1,103 +1,88 @@
 import { defineStore } from 'pinia'
 import { updatePrimaryPalette } from '@primeuix/themes'
-import type { PaletteDesignToken } from '@primeuix/themes/types'
+import { DEFAULT_ACCENT, HEX_RE, onAccent, paletteFrom } from '../theme/cardinal'
 
-export type ThemeMode = 'light' | 'dark'
-export type ThemeVariant = 'primary' | 'secondary' | 'nebula'
+// Un solo tema, quello in stile Cardinal: si regolano colore di sistema, vetro e atmosfera.
+const STORAGE_KEY = 'watchnote-look'
+const OLD_KEY = 'watchnote-theme'
 
-const STORAGE_KEY = 'watchnote-theme'
-
-// Verde (default Aura/emerald)
-const PRIMARY_PALETTE: PaletteDesignToken = {
-  50: '#ecfdf5',
-  100: '#d1fae5',
-  200: '#a7f3d0',
-  300: '#6ee7b7',
-  400: '#34d399',
-  500: '#10b981',
-  600: '#059669',
-  700: '#047857',
-  800: '#065f46',
-  900: '#064e3b',
-  950: '#022c22',
+export interface Look {
+  accent: string
+  glass: number // opacità dei pannelli 0.1-0.95
+  blur: number // sfocatura del vetro in px
+  depth: number // intensità dello sfondo 0-1
+  scan: boolean // linee di scansione
 }
 
-// Ciano/blu #00478f
-const SECONDARY_PALETTE: PaletteDesignToken = {
-  50: '#eaf3fb',
-  100: '#cfe3f4',
-  200: '#9fc7ea',
-  300: '#63a2da',
-  400: '#2f7bc4',
-  500: '#0e5aa1',
-  600: '#0a4c8c',
-  700: '#00478f',
-  800: '#073a6e',
-  900: '#062c53',
-  950: '#031a33',
-}
+export const LOOK_DEFAULTS: Look = { accent: DEFAULT_ACCENT, glass: 0.5, blur: 16, depth: 0.6, scan: true }
 
-// Nebula: viola notturno (stessa palette usata nella Home)
-const NEBULA_PALETTE: PaletteDesignToken = {
-  50: '#f5f3ff',
-  100: '#ede9fe',
-  200: '#ddd6fe',
-  300: '#c4b5fd',
-  400: '#a78bfa',
-  500: '#8b5cf6',
-  600: '#7c3aed',
-  700: '#6d28d9',
-  800: '#5b21b6',
-  900: '#4c1d95',
-  950: '#2e1065',
-}
+// Dai vecchi temi (verde, ciano, nebula) al colore più vicino della nuova tavolozza
+const OLD_VARIANTS: Record<string, string> = { primary: '#7CFFA0', secondary: '#5CE1E6', nebula: DEFAULT_ACCENT }
 
-const PALETTES: Record<ThemeVariant, PaletteDesignToken> = {
-  primary: PRIMARY_PALETTE,
-  secondary: SECONDARY_PALETTE,
-  nebula: NEBULA_PALETTE,
-}
+let paletteOf = '' // colore per cui PrimeVue ha già la scala: rigenerarla costa
 
-const VALID_VARIANTS: ThemeVariant[] = ['primary', 'secondary', 'nebula']
+const clamp = (v: unknown, min: number, max: number, fallback: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback
 
-function loadInitial(): { mode: ThemeMode; variant: ThemeVariant } {
+function loadInitial(): Look {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
-      const parsed = JSON.parse(raw)
-      if (
-        (parsed.mode === 'light' || parsed.mode === 'dark') &&
-        VALID_VARIANTS.includes(parsed.variant)
-      ) {
-        return parsed
+      const p = JSON.parse(raw)
+      return {
+        accent: typeof p.accent === 'string' && HEX_RE.test(p.accent) ? p.accent : LOOK_DEFAULTS.accent,
+        glass: clamp(p.glass, 0.1, 0.95, LOOK_DEFAULTS.glass),
+        blur: clamp(p.blur, 0, 40, LOOK_DEFAULTS.blur),
+        depth: clamp(p.depth, 0, 1, LOOK_DEFAULTS.depth),
+        scan: typeof p.scan === 'boolean' ? p.scan : LOOK_DEFAULTS.scan,
       }
+    }
+    const old = localStorage.getItem(OLD_KEY)
+    if (old) {
+      const accent = OLD_VARIANTS[JSON.parse(old)?.variant]
+      localStorage.removeItem(OLD_KEY)
+      if (accent) return { ...LOOK_DEFAULTS, accent }
     }
   } catch {
     // ignore malformed storage
   }
-  return { mode: 'dark', variant: 'nebula' }
+  return { ...LOOK_DEFAULTS }
 }
 
 export const useThemeStore = defineStore('theme', {
-  state: () => loadInitial(),
+  state: (): Look => loadInitial(),
   actions: {
-    setMode(mode: ThemeMode) {
-      this.mode = mode
+    set<K extends keyof Look>(key: K, value: Look[K]) {
+      if (key === 'accent' && !HEX_RE.test(value as string)) return
+      this[key] = value as never
       this.apply()
     },
-    setVariant(variant: ThemeVariant) {
-      this.variant = variant
+    reset() {
+      Object.assign(this, LOOK_DEFAULTS)
       this.apply()
-    },
-    toggleMode() {
-      this.setMode(this.mode === 'light' ? 'dark' : 'light')
     },
     apply() {
       const root = document.documentElement
-      root.classList.toggle('dark-mode', this.mode === 'dark')
-      root.setAttribute('data-variant', this.variant)
-      updatePrimaryPalette(PALETTES[this.variant])
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: this.mode, variant: this.variant }))
+      const s = root.style
+      root.classList.add('dark-mode')
+      s.setProperty('--accent', this.accent)
+      s.setProperty('--on-accent', onAccent(this.accent))
+      s.setProperty('--glass-a', String(this.glass))
+      s.setProperty('--blur', `${this.blur}px`)
+      s.setProperty('--depth', String(this.depth))
+      root.classList.toggle('scan', this.scan)
+      if (paletteOf !== this.accent) {
+        updatePrimaryPalette(paletteFrom(this.accent))
+        paletteOf = this.accent
+      }
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ accent: this.accent, glass: this.glass, blur: this.blur, depth: this.depth, scan: this.scan }),
+        )
+      } catch {
+        // ignore unavailable storage
+      }
     },
   },
 })
