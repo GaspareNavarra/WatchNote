@@ -213,6 +213,8 @@ export default {
     title: 'Statistics',
     sub: 'Your list in numbers. Tap a figure to see the titles.',
     subEmpty: 'Your list in numbers',
+    title18: '18+ statistics',
+    sub18: 'Your 18+ library in numbers. Achievements, level and recaps only count regular titles.',
     empty: 'Charts and rankings appear when you add your first title.',
     facts: { titles: 'Titles', eps: 'Episodes watched', movies: 'Films watched', done: 'Finished', watching: 'Watching', achv: 'Achievements' },
     viewing: 'Watching',

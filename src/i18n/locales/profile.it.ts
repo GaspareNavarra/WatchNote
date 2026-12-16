@@ -213,6 +213,8 @@ export default {
     title: 'Statistiche',
     sub: 'La lista in numeri. Tocca un dato per vedere i titoli.',
     subEmpty: 'La lista in numeri',
+    title18: 'Statistiche +18',
+    sub18: 'La libreria +18 in numeri. Obiettivi, livello e riepiloghi contano solo i titoli normali.',
     empty: 'Grafici e classifiche compaiono quando aggiungi il primo titolo.',
     facts: { titles: 'Titoli', eps: 'Episodi visti', movies: 'Film visti', done: 'Finiti', watching: 'In corso', achv: 'Obiettivi' },
     viewing: 'Visione',

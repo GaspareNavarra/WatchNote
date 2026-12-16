@@ -7,6 +7,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useProgressStore } from '../../stores/progress'
+import { useNsfwStore } from '../../stores/nsfw'
 import { profileStats } from '../../lib/profile/stats'
 import { ACHIEVEMENTS } from '../../lib/profile/achievements'
 import { useFmt } from '../../lib/profile/fmt'
@@ -17,7 +18,8 @@ const { t } = useI18n({ useScope: 'global' })
 const f = useFmt()
 const router = useRouter()
 const progress = useProgressStore()
-const x = computed(() => profileStats(progress.lib))
+const x = computed(() => profileStats(progress.viewLib))
+const nsfw = useNsfwStore()
 const unlocked = computed(() => ACHIEVEMENTS.filter((a) => progress.got[a.id]).length)
 const pct = computed(() => (x.value.epTotal ? Math.round((x.value.epWatched / x.value.epTotal) * 100) : 0))
 const C = 2 * Math.PI * 42
@@ -169,8 +171,8 @@ onBeforeUnmount(() => {
 <template>
   <section class="prof-num" aria-labelledby="num-h">
     <div class="sec-head">
-      <h2 id="num-h" class="h-sec">{{ t('profile.stats.title') }}</h2>
-      <p class="pf-sub">{{ x.titles ? t('profile.stats.sub') : t('profile.stats.subEmpty') }}</p>
+      <h2 id="num-h" class="h-sec">{{ nsfw.on ? t('profile.stats.title18') : t('profile.stats.title') }}</h2>
+      <p class="pf-sub">{{ nsfw.on ? t('profile.stats.sub18') : x.titles ? t('profile.stats.sub') : t('profile.stats.subEmpty') }}</p>
     </div>
     <dl class="facts">
       <div><dt>{{ t('profile.stats.facts.titles') }}</dt><dd class="mono">{{ f.num(x.titles) }}</dd></div>

@@ -68,7 +68,7 @@ onMounted(async () => {
 .page {
   max-width: 1320px;
   margin: 0 auto;
-  padding: calc(1.25rem + env(safe-area-inset-top)) 1.25rem 1.25rem;
+  padding: calc(1.25rem + var(--safe-top)) 1.25rem 1.25rem;
 }
 .back {
   margin-bottom: 1rem;

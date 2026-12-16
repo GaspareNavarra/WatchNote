@@ -236,3 +236,40 @@ export async function getAnimeEpisodes(animeId: number): Promise<AniListEpisodeS
     data.Media.episodes ?? (data.Media.nextAiringEpisode ? data.Media.nextAiringEpisode.episode - 1 : 0)
   return Array.from({ length: Math.max(0, count) }, (_, i) => ({ episodeNumber: i + 1, name: null }))
 }
+
+const GENRES_QUERY = `
+  query ($ids: [Int], $mal: [Int]) {
+    a: Page(page: 1, perPage: 50) { media(id_in: $ids, type: ANIME) { genres } }
+    b: Page(page: 1, perPage: 50) { media(idMal_in: $mal, type: ANIME) { genres } }
+  }
+`
+
+/** I generi degli anime in lista (id AniList e id MyAnimeList), con quante volte compaiono: al massimo 50 per tipo */
+export async function getLibraryGenres(ids: number[], mal: number[]): Promise<Map<string, number>> {
+  const data = await anilistFetch<{ a: { media: { genres: string[] }[] }; b: { media: { genres: string[] }[] } }>(
+    GENRES_QUERY,
+    { ids: ids.length ? ids.slice(0, 50) : [0], mal: mal.length ? mal.slice(0, 50) : [0] }
+  )
+  const count = new Map<string, number>()
+  for (const m of [...data.a.media, ...data.b.media]) for (const g of m.genres ?? []) count.set(g, (count.get(g) ?? 0) + 1)
+  return count
+}
+
+const SURPRISE_QUERY = (adult: boolean, genre: boolean) => `
+  query ($p: Int${genre ? ', $g: String' : ''}) {
+    Page(page: $p, perPage: 30) {
+      media(type: ANIME, isAdult: ${adult}, format_in: [TV, ONA, OVA]${genre ? ', genre: $g' : ''}, sort: POPULARITY_DESC) {
+        ${MEDIA_FIELDS}
+      }
+    }
+  }
+`
+
+/** "Non sai cosa guardare?": una pagina a caso tra le serie anime più seguite, di un genere o di tutti */
+export async function getSurpriseAnime(adult: boolean, genre: string | null, page: number): Promise<AniListSearchResult[]> {
+  const data = await anilistFetch<{ Page: { media: AniListMedia[] } }>(
+    SURPRISE_QUERY(adult, !!genre),
+    genre ? { p: page, g: genre } : { p: page }
+  )
+  return data.Page.media.map(mapAniListMedia)
+}
