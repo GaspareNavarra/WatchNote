@@ -487,7 +487,7 @@ async function onClearAllEpisodes(seasonNumber: number) {
 .detail {
   max-width: 720px;
   margin: 0 auto;
-  padding: calc(1.25rem + env(safe-area-inset-top)) 1.25rem 1.25rem;
+  padding: calc(1.25rem + var(--safe-top)) 1.25rem 1.25rem;
 }
 
 .loading {

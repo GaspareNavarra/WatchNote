@@ -43,7 +43,7 @@ const SECTIONS = computed(() => (nsfw.on ? [{ id: 'set-n18', key: 'n18', is: Set
 .page {
   max-width: 1320px;
   margin: 0 auto;
-  padding: calc(1.25rem + env(safe-area-inset-top)) 1.25rem 1.25rem;
+  padding: calc(1.25rem + var(--safe-top)) 1.25rem 1.25rem;
 }
 @media (min-width: 861px) {
   .page {

@@ -7,40 +7,17 @@ import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import ProgressSpinner from 'primevue/progressspinner'
 import Message from 'primevue/message'
-import Avatar from 'primevue/avatar'
 import { useTitlesStore } from '../stores/titles'
-import { useProfileStore } from '../stores/profile'
 import type { TitleStatus, TitleType } from '../types/database'
 import type { Categoria, Stato, Titolo } from '../lib/titoliUi'
 import { statoColor } from '../lib/titoliUi'
 import HomeTitleCard from '../components/HomeTitleCard.vue'
-import BrandMark from '../components/BrandMark.vue'
-import NsfwExit from '../components/nsfw/NsfwExit.vue'
-import { NSFW_RED, useNsfwStore } from '../stores/nsfw'
-import { useThemeStore } from '../stores/theme'
 
 defineOptions({ name: 'HomeView' })
 
 const router = useRouter()
 const titlesStore = useTitlesStore()
-const profileStore = useProfileStore()
-const nsfw = useNsfwStore()
-const theme = useThemeStore()
-// il logo della testata del telefono (su computer c'è quello in alto): tocco breve = disturbo, pressione lunga = modalità +18
-const PHONE = matchMedia('(max-width: 860px)')
-const logo = {
-  enabled: () => PHONE.matches,
-  color: () => (nsfw.on ? theme.accent : NSFW_RED),
-  fire: () => nsfw.request(),
-}
 const { t } = useI18n({ useScope: 'global' })
-
-const avatarLoadError = ref(false)
-const avatarUrl = computed(() => (avatarLoadError.value ? null : profileStore.profile?.avatar_url ?? null))
-
-function goToProfile() {
-  router.push({ name: 'profile' })
-}
 
 function toCategoria(type: TitleType): Categoria {
   if (type === 'movie') return 'film'
@@ -78,7 +55,6 @@ const titoli = computed<Titolo[]>(() =>
 onActivated(() => {
   titlesStore.fetchTitles()
   titlesStore.fetchAllEpisodes()
-  if (!profileStore.profile) profileStore.fetchProfile()
 })
 
 const query = ref('')
@@ -137,24 +113,9 @@ function apriDettaglio(t: Titolo) {
 
 <template>
   <div class="home-screen">
+    <!-- marchio, divieto +18 e foto profilo sono nella testata in alto (AppNav), in tutte le pagine -->
     <header class="home-header">
-      <div v-nsfw-logo="logo" class="brand" data-nsfw-logo>
-        <BrandMark />
-        <div class="header-text">
-          <h1 class="wave-word">WatchNote</h1>
-          <p>{{ t('home.titleCount', { count: titoli.length }) }}</p>
-        </div>
-      </div>
-      <NsfwExit v-if="nsfw.on" class="home-n18" />
-      <button type="button" class="profile-avatar-btn" @click="goToProfile">
-        <span v-if="profileStore.profile?.nickname" class="profile-nickname">{{ profileStore.profile.nickname }}</span>
-        <Avatar
-          :image="avatarUrl ?? undefined"
-          :icon="!avatarUrl ? 'pi pi-user' : undefined"
-          shape="circle"
-          @error="avatarLoadError = true"
-        />
-      </button>
+      <p class="header-text">{{ t('home.titleCount', { count: titoli.length }) }}</p>
     </header>
 
     <div class="home-content">
@@ -252,111 +213,30 @@ function apriDettaglio(t: Titolo) {
   color: var(--ink);
 }
 
-/* testata come quella di Cardinal sul telefono: piena, marchio del colore di sistema */
+/* sotto la testata in alto: quanti titoli ci sono */
 .home-header {
   position: sticky;
   top: var(--top-h);
   z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 12px) + 12px) 1.1rem 12px;
-  background: var(--void);
-  border-bottom: 1px solid var(--edge-soft);
+  padding: 10px 1.1rem;
+  background: color-mix(in srgb, var(--void) 88%, transparent);
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
 }
 
-.home-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 5%, transparent));
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.header-text h1 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--ink);
-  text-shadow: 0 0 18px var(--glow);
-  line-height: 1.1;
-}
-
-.header-text p {
-  margin: 0.15rem 0 0;
+.header-text {
+  max-width: 480px;
+  margin: 0 auto;
   font-size: 0.78rem;
   color: var(--dim);
 }
 
-.home-n18 {
-  margin-left: auto;
-}
-.home-n18 + .profile-avatar-btn {
-  margin-left: 0;
-}
-
-.profile-avatar-btn {
-  flex-shrink: 0;
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  max-width: 45%;
-  color: var(--ink);
-}
-
-.profile-nickname {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.profile-avatar-btn :deep(.p-avatar) {
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  background: color-mix(in srgb, var(--accent) 22%, rgba(10, 11, 26, .6));
-  color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
-  line-height: 0;
-}
-
-/* su computer marchio, nome e foto profilo sono già nella testata in alto */
 @media (min-width: 861px) {
-  .brand :deep(.brand-mark),
-  .header-text h1,
-  .home-n18,
-  .profile-avatar-btn {
-    display: none;
-  }
   .home-header {
-    background: color-mix(in srgb, var(--void) 88%, transparent);
-    -webkit-backdrop-filter: blur(var(--blur));
-    backdrop-filter: blur(var(--blur));
-  }
-  .home-header {
-    border-bottom: 0;
     padding-inline: var(--page-x);
   }
-  .home-header::before {
-    display: none;
+  .header-text {
+    max-width: none;
   }
 }
 

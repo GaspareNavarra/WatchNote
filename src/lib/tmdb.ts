@@ -221,3 +221,24 @@ export async function hasHentaiKeyword(kind: 'movie' | 'tv', id: number): Promis
   const d = await tmdbFetch<{ keywords?: { name: string }[]; results?: { name: string }[] }>(`/${kind}/${id}/keywords`)
   return (d.keywords ?? d.results ?? []).some((k) => /hentai/i.test(k.name))
 }
+
+/** "Non sai cosa guardare?": una pagina di serie popolari, mai per adulti */
+export async function discoverTv(page: number): Promise<TmdbSearchResult[]> {
+  const data = await tmdbFetch<{ results: TmdbRawTv[] }>('/discover/tv', {
+    sort_by: 'popularity.desc',
+    include_adult: 'false',
+    'vote_count.gte': '200',
+    page: String(page),
+  })
+  return data.results
+    .filter((t) => !t.adult)
+    .map((t) => ({
+      id: t.id,
+      mediaType: 'tv' as const,
+      title: t.name,
+      overview: t.overview,
+      posterPath: t.poster_path,
+      year: t.first_air_date ? t.first_air_date.slice(0, 4) : null,
+      adult: false,
+    }))
+}

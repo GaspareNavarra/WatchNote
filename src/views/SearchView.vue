@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import InputText from 'primevue/inputtext'
 import IconField from 'primevue/iconfield'
@@ -10,6 +10,7 @@ import { searchMovies, searchTv, getTrendingAll } from '../lib/tmdb'
 import { searchAnime, getTopAnime } from '../lib/anilist'
 import { fromTmdb, fromAniList, dedupeAnimeAndSeries, type UnifiedResult } from '../lib/media'
 import SearchResultTile from '../components/SearchResultTile.vue'
+import SearchSurprise from '../components/SearchSurprise.vue'
 import { useNsfwStore } from '../stores/nsfw'
 
 defineOptions({ name: 'SearchView' })
@@ -22,14 +23,24 @@ const mode = ref<'recommended' | 'results'>('recommended')
 const loading = ref(false)
 const error = ref('')
 const warning = ref('')
+const recLoading = ref(false)
+const recError = ref('')
+const recWarning = ref('')
+// quello che si vede: i suggeriti o i risultati
+const busy = computed(() => (mode.value === 'recommended' ? recLoading.value : loading.value))
+const shownError = computed(() => (mode.value === 'recommended' ? recError.value : error.value))
+const shownWarning = computed(() => (mode.value === 'recommended' ? recWarning.value : warning.value))
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 
-// Modalità +18: in quella normale niente titoli per adulti; in quella +18 la ricerca li comprende
-// e i suggeriti sono solo anime per adulti. Cambiando modalità la pagina si svuota e riparte.
+// Modalità +18: in quella normale niente titoli per adulti; in quella +18 solo titoli per adulti
+// (anche gli altri se hai unito le librerie) e i suggeriti sono anime per adulti. Cambiando modalità
+// la pagina resta dov'è e si ricarica: la stessa ricerca, con i risultati dell'altra modalità.
 const nsfw = useNsfwStore()
-let seq = 0
-const safe = (items: UnifiedResult[]) => (nsfw.on ? items : items.filter((i) => !i.adult))
+let seqRec = 0
+let seqRes = 0
+const safe = (items: UnifiedResult[], adult: boolean) =>
+  adult ? (nsfw.merge ? items : items.filter((i) => i.adult)) : items.filter((i) => !i.adult)
 
 // Anime results are shown first, then movies/series; each group sorted alphabetically.
 const TYPE_PRIORITY: Record<UnifiedResult['type'], number> = { anime: 0, movie: 1, series: 1 }
@@ -43,38 +54,40 @@ function sortWithAnimeFirst(items: UnifiedResult[]): UnifiedResult[] {
 }
 
 async function loadRecommended() {
-  const my = ++seq
+  const my = ++seqRec
   const adult = nsfw.on
-  loading.value = true
-  error.value = ''
-  warning.value = ''
+  recommended.value = []
+  recLoading.value = true
+  recError.value = ''
+  recWarning.value = ''
   const [trending, topAnime] = await Promise.allSettled([
     adult ? Promise.resolve([]) : getTrendingAll(),
     getTopAnime(adult),
   ])
-  if (my !== seq) return
+  if (my !== seqRec) return
   const items: UnifiedResult[] = []
   if (trending.status === 'fulfilled') items.push(...trending.value.map(fromTmdb))
   if (topAnime.status === 'fulfilled') items.push(...topAnime.value.map(fromAniList))
   if (trending.status === 'rejected' && topAnime.status === 'rejected') {
-    error.value = t('search.recommendedError')
-  } else if (trending.status === 'rejected') {
-    warning.value = t('search.tmdbUnavailable')
+    recError.value = t('search.recommendedError')
+  } else if (trending.status === 'rejected' && !adult) {
+    recWarning.value = t('search.tmdbUnavailable')
   } else if (topAnime.status === 'rejected') {
-    warning.value = t('search.animeUnavailable')
+    recWarning.value = t('search.animeUnavailable')
   }
-  recommended.value = sortWithAnimeFirst(dedupeAnimeAndSeries(safe(items)))
-  loading.value = false
+  recommended.value = sortWithAnimeFirst(dedupeAnimeAndSeries(safe(items, adult)))
+  recLoading.value = false
 }
 
 async function runSearch(q: string) {
-  const my = ++seq
+  const my = ++seqRes
   const adult = nsfw.on
+  results.value = []
   loading.value = true
   error.value = ''
   warning.value = ''
   const [movies, tv, anime] = await Promise.allSettled([searchMovies(q, adult), searchTv(q, adult), searchAnime(q, adult)])
-  if (my !== seq) return
+  if (my !== seqRes) return
   const items: UnifiedResult[] = []
   if (movies.status === 'fulfilled') items.push(...movies.value.map(fromTmdb))
   if (tv.status === 'fulfilled') items.push(...tv.value.map(fromTmdb))
@@ -88,7 +101,7 @@ async function runSearch(q: string) {
   } else if (animeFailed) {
     warning.value = t('search.animeUnavailable')
   }
-  results.value = sortWithAnimeFirst(dedupeAnimeAndSeries(safe(items)))
+  results.value = sortWithAnimeFirst(dedupeAnimeAndSeries(safe(items, adult)))
   loading.value = false
 }
 
@@ -105,13 +118,13 @@ watch(query, (q) => {
 
 onMounted(loadRecommended)
 watch(
-  () => nsfw.on,
+  () => [nsfw.on, nsfw.merge],
   () => {
     clearTimeout(debounceTimer)
-    query.value = ''
-    results.value = []
-    mode.value = 'recommended'
     loadRecommended()
+    const q = query.value.trim()
+    if (q) runSearch(q)
+    else results.value = []
   }
 )
 onBeforeUnmount(() => clearTimeout(debounceTimer))
@@ -121,20 +134,22 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
   <div class="search-view">
     <IconField class="search-field">
       <InputIcon class="pi pi-search" />
-      <InputText v-model="query" :placeholder="t('search.placeholder')" class="search-input" />
+      <InputText v-model="query" :placeholder="nsfw.on ? t('search.placeholder18') : t('search.placeholder')" class="search-input" />
     </IconField>
+
+    <SearchSurprise v-if="mode === 'recommended'" />
 
     <div class="heading">
       <h2>{{ mode === 'recommended' ? t('search.recommendedHeading') : t('search.resultsHeading', { query }) }}</h2>
       <p v-if="mode === 'results'" class="subtext">{{ t('search.resultsSubtext') }}</p>
     </div>
 
-    <div v-if="loading" class="empty">
+    <div v-if="busy" class="empty">
       <ProgressSpinner style="width: 2.5rem; height: 2.5rem" stroke-width="4" />
     </div>
-    <Message v-else-if="error" severity="error" :closable="false">{{ error }}</Message>
+    <Message v-else-if="shownError" severity="error" :closable="false">{{ shownError }}</Message>
     <template v-else>
-      <Message v-if="warning" severity="warn" :closable="false" class="partial-warning">{{ warning }}</Message>
+      <Message v-if="shownWarning" severity="warn" :closable="false" class="partial-warning">{{ shownWarning }}</Message>
       <p v-if="(mode === 'recommended' ? recommended : results).length === 0" class="empty-text">
         {{ mode === 'recommended' ? t('search.emptyRecommended') : t('search.emptyResults') }}
       </p>
@@ -151,7 +166,7 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
 .search-view {
   max-width: 720px;
   margin: 0 auto;
-  padding: calc(1.25rem + env(safe-area-inset-top)) 1.25rem 1.25rem;
+  padding: calc(1.25rem + var(--safe-top)) 1.25rem 1.25rem;
 }
 
 .search-field {

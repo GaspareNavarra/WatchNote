@@ -36,7 +36,7 @@ const logo = {
   fire: () => nsfw.request(),
 }
 
-// Foto profilo in alto a destra (solo su computer: sul telefono la home ha la sua)
+// Foto profilo in alto a destra, in tutte le pagine
 const avatarError = ref(false)
 const avatarUrl = computed(() => (avatarError.value ? null : profileStore.profile?.avatar_url ?? null))
 watch(() => profileStore.profile?.avatar_url, () => (avatarError.value = false))
@@ -194,15 +194,20 @@ onUnmounted(() => {
 </template>
 
 <style>
-@media (min-width: 861px) {
+:root.has-top {
+  --top-h: 68px;
+  /* la testata copre già la tacca del telefono: le pagine non la contano due volte */
+  --safe-top: 0px;
+}
+@media (max-width: 860px) {
   :root.has-top {
-    --top-h: 68px;
+    --top-h: calc(58px + env(safe-area-inset-top));
   }
 }
 </style>
 
 <style scoped>
-/* ---------- Testata (solo su computer) ---------- */
+/* ---------- Testata in alto (su telefono solo marchio e profilo: il menu va in basso) ---------- */
 .top {
   position: fixed;
   top: 0;
@@ -406,14 +411,21 @@ onUnmounted(() => {
   box-shadow: 0 0 0 2px var(--void), 0 0 10px var(--danger);
 }
 
-/* ---------- Telefono: solo il menu, fisso in basso ---------- */
+/* ---------- Telefono: testata con marchio e profilo, menu fisso in basso ---------- */
 @media (max-width: 860px) {
   .top {
-    display: contents;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: env(safe-area-inset-top) 1.1rem 0;
   }
-  .brand,
-  .top-right {
-    display: none;
+  .brand-word {
+    font-size: 1.05rem;
+  }
+  .me {
+    padding-left: 10px;
+  }
+  .me-name {
+    max-width: 30vw;
   }
   .nav {
     position: fixed;

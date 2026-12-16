@@ -7,6 +7,7 @@ import { defineStore } from 'pinia'
 import { useTitlesStore } from './titles'
 import { useProfileStore } from './profile'
 import { useFriendsStore } from './friends'
+import { useNsfwStore } from './nsfw'
 import { freshAchievements, levelOf, libStats, pointsOf, type Level } from '../lib/profile/achievements'
 import { editions, computeWrapped, type Edition, type Saved } from '../lib/profile/wrapped'
 import type { Lib } from '../lib/profile/library'
@@ -22,6 +23,11 @@ export const useProgressStore = defineStore('progress', {
       const titles = useTitlesStore()
       // i titoli +18 non contano mai: né statistiche, né obiettivi, né riepiloghi
       return { titles: titles.clean, eps: titles.episodesByTitle }
+    },
+    /** la libreria da mostrare nelle statistiche: in modalità +18 quella +18 (obiettivi e riepiloghi restano su lib) */
+    viewLib(): Lib {
+      const titles = useTitlesStore()
+      return { titles: useNsfwStore().on ? titles.shown : titles.clean, eps: titles.episodesByTitle }
     },
     got(): Record<string, number> {
       return useProfileStore().profile?.achievements ?? {}

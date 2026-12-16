@@ -48,6 +48,7 @@
 
   /* spazio della barra in alto (solo su computer, vedi App.vue) */
   --top-h: 0px;
+  --safe-top: env(safe-area-inset-top, 0px);
   /* margine ai lati delle pagine: su computer è lo stesso della testata, così tutto si allinea */
   --page-x: 1.25rem;
 
