@@ -3,8 +3,11 @@ import { useAuthStore } from '../stores/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  scrollBehavior(_to, _from, savedPosition) {
-    return savedPosition ?? { top: 0 }
+  scrollBehavior(to, _from, savedPosition) {
+    if (savedPosition) return savedPosition
+    // un indirizzo con #sezione porta alla sezione (la pagina si carica a parte: aspetta un attimo)
+    if (to.hash) return new Promise((ok) => setTimeout(() => ok({ el: to.hash, top: 80, behavior: 'smooth' }), 250))
+    return { top: 0 }
   },
   routes: [
     {
@@ -83,29 +86,23 @@ const router = createRouter({
       component: () => import('../views/ProfileView.vue'),
     },
     { path: '/settings/account', redirect: '/profile' },
+    // tema, sicurezza e richieste ora sono sezioni della pagina Impostazioni: i vecchi indirizzi portano lì
+    { path: '/settings/theme', redirect: { name: 'settings', hash: '#set-look' } },
     {
-      path: '/settings/theme',
-      name: 'settings-theme',
-      component: () => import('../views/settings/ThemeSettingsView.vue'),
+      // cambio password: pagina a sé nello stile dell'accesso, ci si arriva dalla sezione Account
+      path: '/settings/password',
+      name: 'password',
+      component: () => import('../views/PasswordView.vue'),
       meta: { tab: 'settings' },
     },
+    { path: '/settings/security', redirect: '/settings/password' },
+    { path: '/settings/requests', redirect: { name: 'settings', hash: '#set-app' } },
+    { path: '/settings/tickets', redirect: '/tickets' },
     {
-      path: '/settings/requests',
-      name: 'settings-requests',
-      component: () => import('../views/settings/RequestsView.vue'),
-      meta: { tab: 'settings' },
-    },
-    {
-      path: '/settings/tickets',
-      name: 'settings-tickets',
-      component: () => import('../views/settings/TicketsView.vue'),
-      meta: { tab: 'settings' },
-    },
-    {
-      path: '/settings/security',
-      name: 'settings-security',
-      component: () => import('../views/settings/SecuritySettingsView.vue'),
-      meta: { tab: 'settings' },
+      // solo per chi amministra: la pagina rimanda alle impostazioni gli altri
+      path: '/tickets',
+      name: 'tickets',
+      component: () => import('../views/TicketsView.vue'),
     },
   ],
 })
