@@ -7,7 +7,6 @@ import { useProfileStore } from '../stores/profile'
 import { useTitlesStore } from '../stores/titles'
 import { useFriendsStore } from '../stores/friends'
 import { useProgressStore } from '../stores/progress'
-import BackButton from '../components/BackButton.vue'
 import ProfileHead from '../components/profile/ProfileHead.vue'
 import ProfileWrapped from '../components/profile/ProfileWrapped.vue'
 import ProfileNext from '../components/profile/ProfileNext.vue'
@@ -50,7 +49,6 @@ onMounted(async () => {
 
 <template>
   <div class="page">
-    <BackButton class="back" />
     <section class="prof" :class="{ 'prof-editing': editing }">
       <ProfileHead v-model:editing="editing" @level-jump="jumpAchv" />
       <div class="prof-rest" :inert="editing || undefined">
@@ -69,9 +67,6 @@ onMounted(async () => {
   max-width: 1320px;
   margin: 0 auto;
   padding: calc(1.25rem + var(--safe-top)) 1.25rem 1.25rem;
-}
-.back {
-  margin-bottom: 1rem;
 }
 
 /* su computer la pagina prende tutta la larghezza */
