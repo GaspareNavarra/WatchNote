@@ -1,3 +1,5 @@
+import profile from './profile.en'
+
 export default {
   nav: {
     label: 'Sections',
@@ -19,7 +21,7 @@ export default {
     },
     account: {
       title: 'Profile',
-      subtitle: 'Photo, name and bio',
+      subtitle: 'Level, achievements, stats and recaps',
       nickname: 'Nickname',
       nicknamePlaceholder: 'Your name',
       bio: 'Bio',
@@ -384,4 +386,5 @@ export default {
       genericError: 'Something went wrong',
     },
   },
+  profile,
 }

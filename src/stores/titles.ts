@@ -24,6 +24,8 @@ export const useTitlesStore = defineStore('titles', {
   state: () => ({
     titles: [] as TitleRow[],
     episodesByTitle: {} as Record<string, EpisodeRow[]>,
+    /** true dopo fetchAllEpisodes: statistiche e obiettivi contano solo con tutti gli episodi */
+    episodesLoaded: false,
     loading: false,
     error: null as string | null,
   }),
@@ -95,6 +97,7 @@ export const useTitlesStore = defineStore('titles', {
         grouped[ep.title_id].push(ep)
       }
       this.episodesByTitle = grouped
+      this.episodesLoaded = true
       return grouped
     },
 

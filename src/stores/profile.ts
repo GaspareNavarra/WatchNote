@@ -49,7 +49,9 @@ export const useProfileStore = defineStore('profile', {
       this.loading = false
     },
 
-    async updateProfile(patch: { nickname?: string; bio?: string }) {
+    async updateProfile(
+      patch: Partial<Pick<ProfileRow, 'nickname' | 'bio' | 'avatar_url' | 'banner' | 'banner_img' | 'achievements' | 'wrapped'>>
+    ) {
       const auth = useAuthStore()
       if (!auth.user) throw new Error('Not authenticated')
       const { data, error } = await supabase
@@ -68,32 +70,33 @@ export const useProfileStore = defineStore('profile', {
       return data
     },
 
-    async uploadAvatar(file: Blob) {
+    /** carica un'immagine nella cartella dell'utente (avatar o sfondo) e ne restituisce l'indirizzo pubblico */
+    async uploadImage(kind: 'avatar' | 'banner', file: Blob) {
       const auth = useAuthStore()
       if (!auth.user) throw new Error('Not authenticated')
+      const path = `${auth.user.id}/${kind}`
+      const { error: uploadError } = await supabase.storage
+        .from(AVATAR_BUCKET)
+        .upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' })
+      if (uploadError) throw uploadError
+      const { data: publicUrlData } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path)
+      return `${publicUrlData.publicUrl}?v=${Date.now()}`
+    },
+
+    async uploadAvatar(file: Blob) {
       this.uploading = true
       try {
-        const path = `${auth.user.id}/avatar`
-        const { error: uploadError } = await supabase.storage
-          .from(AVATAR_BUCKET)
-          .upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' })
-        if (uploadError) throw uploadError
-
-        const { data: publicUrlData } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path)
-        const avatarUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`
-
-        const { data, error } = await supabase
-          .from('profiles')
-          .update({ avatar_url: avatarUrl })
-          .eq('id', auth.user.id)
-          .select()
-          .single()
-        if (error) throw error
-        this.profile = data
+        const avatarUrl = await this.uploadImage('avatar', file)
+        await this.updateProfile({ avatar_url: avatarUrl })
         return avatarUrl
       } finally {
         this.uploading = false
       }
+    },
+
+    /** toglie l'immagine del profilo (il file resta nel bucket, viene sovrascritto alla prossima) */
+    async removeAvatar() {
+      await this.updateProfile({ avatar_url: null })
     },
   },
 })
