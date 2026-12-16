@@ -27,7 +27,7 @@ const avatarLoadError = ref(false)
 const avatarUrl = computed(() => (avatarLoadError.value ? null : profileStore.profile?.avatar_url ?? null))
 
 function goToProfile() {
-  router.push({ name: 'settings-account' })
+  router.push({ name: 'profile' })
 }
 
 function toCategoria(type: TitleType): Categoria {

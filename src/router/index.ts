@@ -77,12 +77,12 @@ const router = createRouter({
       meta: { tab: 'settings' },
     },
     {
-      path: '/settings/account',
-      alias: '/profile',
-      name: 'settings-account',
-      component: () => import('../views/settings/AccountSettingsView.vue'),
-      meta: { tab: 'settings' },
+      // il profilo è una pagina a sé: non accende nessuna voce della barra, solo l'immagine in alto a destra
+      path: '/profile',
+      name: 'profile',
+      component: () => import('../views/ProfileView.vue'),
     },
+    { path: '/settings/account', redirect: '/profile' },
     {
       path: '/settings/theme',
       name: 'settings-theme',

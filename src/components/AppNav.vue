@@ -29,7 +29,7 @@ const profileStore = useProfileStore()
 const avatarError = ref(false)
 const avatarUrl = computed(() => (avatarError.value ? null : profileStore.profile?.avatar_url ?? null))
 watch(() => profileStore.profile?.avatar_url, () => (avatarError.value = false))
-const profileActive = computed(() => route.name === 'settings-account')
+const profileActive = computed(() => route.name === 'profile')
 
 // Icone a tratto come quelle di Cardinal (24×24, stroke currentColor)
 const items = computed(() => [
@@ -164,7 +164,7 @@ onUnmounted(() => {
     </nav>
 
     <RouterLink
-      :to="{ name: 'settings-account' }"
+      :to="{ name: 'profile' }"
       class="me"
       :class="{ active: profileActive }"
       :aria-label="t('settings.account.title')"
