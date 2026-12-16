@@ -10,6 +10,7 @@ import { searchMovies, searchTv, getTrendingAll } from '../lib/tmdb'
 import { searchAnime, getTopAnime } from '../lib/anilist'
 import { fromTmdb, fromAniList, dedupeAnimeAndSeries, type UnifiedResult } from '../lib/media'
 import SearchResultTile from '../components/SearchResultTile.vue'
+import { useNsfwStore } from '../stores/nsfw'
 
 defineOptions({ name: 'SearchView' })
 
@@ -24,6 +25,12 @@ const warning = ref('')
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 
+// Modalità +18: in quella normale niente titoli per adulti; in quella +18 la ricerca li comprende
+// e i suggeriti sono solo anime per adulti. Cambiando modalità la pagina si svuota e riparte.
+const nsfw = useNsfwStore()
+let seq = 0
+const safe = (items: UnifiedResult[]) => (nsfw.on ? items : items.filter((i) => !i.adult))
+
 // Anime results are shown first, then movies/series; each group sorted alphabetically.
 const TYPE_PRIORITY: Record<UnifiedResult['type'], number> = { anime: 0, movie: 1, series: 1 }
 
@@ -36,10 +43,16 @@ function sortWithAnimeFirst(items: UnifiedResult[]): UnifiedResult[] {
 }
 
 async function loadRecommended() {
+  const my = ++seq
+  const adult = nsfw.on
   loading.value = true
   error.value = ''
   warning.value = ''
-  const [trending, topAnime] = await Promise.allSettled([getTrendingAll(), getTopAnime()])
+  const [trending, topAnime] = await Promise.allSettled([
+    adult ? Promise.resolve([]) : getTrendingAll(),
+    getTopAnime(adult),
+  ])
+  if (my !== seq) return
   const items: UnifiedResult[] = []
   if (trending.status === 'fulfilled') items.push(...trending.value.map(fromTmdb))
   if (topAnime.status === 'fulfilled') items.push(...topAnime.value.map(fromAniList))
@@ -50,15 +63,18 @@ async function loadRecommended() {
   } else if (topAnime.status === 'rejected') {
     warning.value = t('search.animeUnavailable')
   }
-  recommended.value = sortWithAnimeFirst(dedupeAnimeAndSeries(items))
+  recommended.value = sortWithAnimeFirst(dedupeAnimeAndSeries(safe(items)))
   loading.value = false
 }
 
 async function runSearch(q: string) {
+  const my = ++seq
+  const adult = nsfw.on
   loading.value = true
   error.value = ''
   warning.value = ''
-  const [movies, tv, anime] = await Promise.allSettled([searchMovies(q), searchTv(q), searchAnime(q)])
+  const [movies, tv, anime] = await Promise.allSettled([searchMovies(q, adult), searchTv(q, adult), searchAnime(q, adult)])
+  if (my !== seq) return
   const items: UnifiedResult[] = []
   if (movies.status === 'fulfilled') items.push(...movies.value.map(fromTmdb))
   if (tv.status === 'fulfilled') items.push(...tv.value.map(fromTmdb))
@@ -72,7 +88,7 @@ async function runSearch(q: string) {
   } else if (animeFailed) {
     warning.value = t('search.animeUnavailable')
   }
-  results.value = sortWithAnimeFirst(dedupeAnimeAndSeries(items))
+  results.value = sortWithAnimeFirst(dedupeAnimeAndSeries(safe(items)))
   loading.value = false
 }
 
@@ -88,6 +104,16 @@ watch(query, (q) => {
 })
 
 onMounted(loadRecommended)
+watch(
+  () => nsfw.on,
+  () => {
+    clearTimeout(debounceTimer)
+    query.value = ''
+    results.value = []
+    mode.value = 'recommended'
+    loadRecommended()
+  }
+)
 onBeforeUnmount(() => clearTimeout(debounceTimer))
 </script>
 

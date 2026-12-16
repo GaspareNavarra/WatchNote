@@ -9,6 +9,7 @@ import { useProgressStore } from './stores/progress'
 import { POINTS } from './lib/profile/achievements'
 import AppNav from './components/AppNav.vue'
 import AchvBadge from './components/profile/AchvBadge.vue'
+import NsfwLayer from './components/nsfw/NsfwLayer.vue'
 
 const auth = useAuthStore()
 const progress = useProgressStore()
@@ -69,6 +70,7 @@ watch(
       </template>
     </Toast>
     <ConfirmDialog />
+    <NsfwLayer v-if="auth.isAuthenticated" />
   </div>
 </template>
 

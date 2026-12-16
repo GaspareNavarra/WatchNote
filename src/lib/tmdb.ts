@@ -18,6 +18,7 @@ export type TmdbSearchResult = {
   overview: string
   posterPath: string | null
   year: string | null
+  adult: boolean
 }
 
 export type TmdbSeasonSummary = {
@@ -32,6 +33,7 @@ export type TmdbTvDetails = {
   overview: string
   posterPath: string | null
   year: string | null
+  adult: boolean
   seasons: TmdbSeasonSummary[]
 }
 
@@ -41,6 +43,7 @@ export type TmdbMovieDetails = {
   overview: string
   posterPath: string | null
   year: string | null
+  adult: boolean
 }
 
 export type TmdbEpisodeSummary = {
@@ -76,6 +79,7 @@ type TmdbRawMovie = {
   overview: string
   poster_path: string | null
   release_date: string | null
+  adult?: boolean
 }
 
 type TmdbRawTv = {
@@ -84,10 +88,12 @@ type TmdbRawTv = {
   overview: string
   poster_path: string | null
   first_air_date: string | null
+  adult?: boolean
 }
 
-export async function searchMovies(query: string): Promise<TmdbSearchResult[]> {
-  const data = await tmdbFetch<{ results: TmdbRawMovie[] }>('/search/movie', { query })
+// adult: in modalità +18 la ricerca comprende anche i titoli per adulti
+export async function searchMovies(query: string, adult = false): Promise<TmdbSearchResult[]> {
+  const data = await tmdbFetch<{ results: TmdbRawMovie[] }>('/search/movie', { query, include_adult: String(adult) })
   return data.results.map((m) => ({
     id: m.id,
     mediaType: 'movie' as const,
@@ -95,11 +101,12 @@ export async function searchMovies(query: string): Promise<TmdbSearchResult[]> {
     overview: m.overview,
     posterPath: m.poster_path,
     year: m.release_date ? m.release_date.slice(0, 4) : null,
+    adult: !!m.adult,
   }))
 }
 
-export async function searchTv(query: string): Promise<TmdbSearchResult[]> {
-  const data = await tmdbFetch<{ results: TmdbRawTv[] }>('/search/tv', { query })
+export async function searchTv(query: string, adult = false): Promise<TmdbSearchResult[]> {
+  const data = await tmdbFetch<{ results: TmdbRawTv[] }>('/search/tv', { query, include_adult: String(adult) })
   return data.results.map((t) => ({
     id: t.id,
     mediaType: 'tv' as const,
@@ -107,6 +114,7 @@ export async function searchTv(query: string): Promise<TmdbSearchResult[]> {
     overview: t.overview,
     posterPath: t.poster_path,
     year: t.first_air_date ? t.first_air_date.slice(0, 4) : null,
+    adult: !!t.adult,
   }))
 }
 
@@ -119,6 +127,7 @@ type TmdbRawTrendingItem = {
   poster_path: string | null
   release_date?: string | null
   first_air_date?: string | null
+  adult?: boolean
 }
 
 export async function getTrendingAll(): Promise<TmdbSearchResult[]> {
@@ -134,6 +143,7 @@ export async function getTrendingAll(): Promise<TmdbSearchResult[]> {
             overview: r.overview,
             posterPath: r.poster_path,
             year: r.release_date ? r.release_date.slice(0, 4) : null,
+            adult: !!r.adult,
           }
         : {
             id: r.id,
@@ -142,6 +152,7 @@ export async function getTrendingAll(): Promise<TmdbSearchResult[]> {
             overview: r.overview,
             posterPath: r.poster_path,
             year: r.first_air_date ? r.first_air_date.slice(0, 4) : null,
+            adult: !!r.adult,
           }
     )
 }
@@ -153,6 +164,7 @@ export async function getTvDetails(tvId: number): Promise<TmdbTvDetails> {
     overview: string
     poster_path: string | null
     first_air_date: string | null
+    adult?: boolean
     seasons: { season_number: number; name: string; episode_count: number }[]
   }>(`/tv/${tvId}`)
 
@@ -162,6 +174,7 @@ export async function getTvDetails(tvId: number): Promise<TmdbTvDetails> {
     overview: data.overview,
     posterPath: data.poster_path,
     year: data.first_air_date ? data.first_air_date.slice(0, 4) : null,
+    adult: !!data.adult,
     seasons: data.seasons
       .filter((s) => s.season_number > 0)
       .map((s) => ({
@@ -179,6 +192,7 @@ export async function getMovieDetails(movieId: number): Promise<TmdbMovieDetails
     overview: string
     poster_path: string | null
     release_date: string | null
+    adult?: boolean
   }>(`/movie/${movieId}`)
 
   return {
@@ -187,6 +201,7 @@ export async function getMovieDetails(movieId: number): Promise<TmdbMovieDetails
     overview: data.overview,
     posterPath: data.poster_path,
     year: data.release_date ? data.release_date.slice(0, 4) : null,
+    adult: !!data.adult,
   }
 }
 

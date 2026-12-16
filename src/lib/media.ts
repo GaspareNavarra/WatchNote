@@ -10,6 +10,8 @@ export type UnifiedResult = {
   overview: string
   posterUrl: string | null
   year: string | null
+  /** per adulti: hentai su AniList, "adult" su TMDB (modalità +18) */
+  adult?: boolean
 }
 
 export function fromTmdb(r: TmdbSearchResult): UnifiedResult {
@@ -20,6 +22,7 @@ export function fromTmdb(r: TmdbSearchResult): UnifiedResult {
     overview: r.overview,
     posterUrl: tmdbPosterUrl(r.posterPath),
     year: r.year,
+    adult: r.adult,
   }
 }
 
@@ -32,6 +35,7 @@ export function fromAniList(r: AniListSearchResult): UnifiedResult {
     overview: r.synopsis,
     posterUrl: r.imageUrl,
     year: r.year ? String(r.year) : null,
+    adult: r.adult,
   }
 }
 

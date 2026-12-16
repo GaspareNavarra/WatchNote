@@ -8,6 +8,8 @@ export type AniListSearchResult = {
   imageUrl: string | null
   year: number | null
   episodeCount: number | null
+  /** per adulti secondo AniList (gli hentai) */
+  adult: boolean
 }
 
 export type AniListEpisodeSummary = {
@@ -23,6 +25,7 @@ type AniListMedia = {
   startDate: { year: number | null } | null
   coverImage: { extraLarge: string | null; large: string | null }
   nextAiringEpisode: { episode: number } | null
+  isAdult: boolean | null
 }
 
 function sleep(ms: number) {
@@ -132,6 +135,7 @@ function mapAniListMedia(m: AniListMedia): AniListSearchResult {
     imageUrl: m.coverImage.extraLarge ?? m.coverImage.large,
     year: m.startDate?.year ?? null,
     episodeCount: m.episodes ?? (m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : null),
+    adult: !!m.isAdult,
   }
 }
 
@@ -143,25 +147,35 @@ const MEDIA_FIELDS = `
   startDate { year }
   coverImage { extraLarge large }
   nextAiringEpisode { episode }
+  isAdult
 `
 
-const SEARCH_QUERY = `
+// Modalità +18: in quella normale niente titoli per adulti; in quella +18 la ricerca li comprende tutti
+// e i suggeriti sono solo quelli per adulti (come Cardinal)
+const searchQuery = (adult: boolean) => `
   query ($search: String, $perPage: Int) {
     Page(page: 1, perPage: $perPage) {
-      media(search: $search, type: ANIME, isAdult: false, sort: SEARCH_MATCH) {
+      media(search: $search, type: ANIME, ${adult ? '' : 'isAdult: false, '}sort: SEARCH_MATCH) {
         ${MEDIA_FIELDS}
       }
     }
   }
 `
 
-const TOP_QUERY = `
+const topQuery = (adult: boolean) => `
   query ($perPage: Int) {
     Page(page: 1, perPage: $perPage) {
-      media(type: ANIME, isAdult: false, sort: POPULARITY_DESC) {
+      media(type: ANIME, isAdult: ${adult}, sort: POPULARITY_DESC) {
         ${MEDIA_FIELDS}
       }
     }
+  }
+`
+
+const ADULT_FLAGS_QUERY = `
+  query ($ids: [Int], $mal: [Int]) {
+    a: Page(page: 1, perPage: 50) { media(id_in: $ids, type: ANIME) { id isAdult } }
+    b: Page(page: 1, perPage: 50) { media(idMal_in: $mal, type: ANIME) { idMal isAdult } }
   }
 `
 
@@ -182,8 +196,8 @@ const MEDIA_BY_ID_QUERY = `
   }
 `
 
-export async function searchAnime(query: string): Promise<AniListSearchResult[]> {
-  const data = await anilistFetch<{ Page: { media: AniListMedia[] } }>(SEARCH_QUERY, {
+export async function searchAnime(query: string, adult = false): Promise<AniListSearchResult[]> {
+  const data = await anilistFetch<{ Page: { media: AniListMedia[] } }>(searchQuery(adult), {
     search: query,
     perPage: 12,
   })
@@ -195,9 +209,21 @@ export async function getAnimeDetails(id: number): Promise<AniListSearchResult> 
   return mapAniListMedia(data.Media)
 }
 
-export async function getTopAnime(): Promise<AniListSearchResult[]> {
-  const data = await anilistFetch<{ Page: { media: AniListMedia[] } }>(TOP_QUERY, { perPage: 12 })
+export async function getTopAnime(adult = false): Promise<AniListSearchResult[]> {
+  const data = await anilistFetch<{ Page: { media: AniListMedia[] } }>(topQuery(adult), { perPage: 12 })
   return data.Page.media.map(mapAniListMedia)
+}
+
+/** Per adulti o no, per i titoli già in lista: id AniList e id MyAnimeList (i vecchi titoli da Jikan), al massimo 50 per tipo */
+export async function getAdultFlags(ids: number[], mal: number[]): Promise<{ ids: Map<number, boolean>; mal: Map<number, boolean> }> {
+  const data = await anilistFetch<{
+    a: { media: { id: number; isAdult: boolean | null }[] }
+    b: { media: { idMal: number; isAdult: boolean | null }[] }
+  }>(ADULT_FLAGS_QUERY, { ids: ids.length ? ids : [0], mal: mal.length ? mal : [0] })
+  return {
+    ids: new Map(data.a.media.map((m) => [m.id, !!m.isAdult])),
+    mal: new Map(data.b.media.map((m) => [m.idMal, !!m.isAdult])),
+  }
 }
 
 export async function getAnimeEpisodes(animeId: number): Promise<AniListEpisodeSummary[]> {

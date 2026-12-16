@@ -1,7 +1,10 @@
 <script setup lang="ts">
 // Impostazioni, come Sistema in Cardinal: una sola pagina con tutto già in mostra, divisa in sezioni.
 // Il profilo è solo il profilo dello spettatore; qui c'è tutto il resto (aspetto, preferenze, account, app).
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useNsfwStore } from '../stores/nsfw'
+import SetNsfw from '../components/settings/SetNsfw.vue'
 import SetLook from '../components/settings/SetLook.vue'
 import SetPrefs from '../components/settings/SetPrefs.vue'
 import SetAccount from '../components/settings/SetAccount.vue'
@@ -9,12 +12,16 @@ import SetApp from '../components/settings/SetApp.vue'
 
 const { t } = useI18n({ useScope: 'global' })
 
-const SECTIONS = [
+const nsfw = useNsfwStore()
+
+const BASE = [
   { id: 'set-look', key: 'look', is: SetLook },
   { id: 'set-prefs', key: 'prefs', is: SetPrefs },
   { id: 'set-account', key: 'account', is: SetAccount },
   { id: 'set-app', key: 'app', is: SetApp },
-] as const
+]
+// in modalità +18 in cima c'è la sua sezione
+const SECTIONS = computed(() => (nsfw.on ? [{ id: 'set-n18', key: 'n18', is: SetNsfw }, ...BASE] : BASE))
 </script>
 
 <template>

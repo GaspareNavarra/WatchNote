@@ -2,6 +2,9 @@ import { defineStore } from 'pinia'
 import { supabase } from '../lib/supabase'
 import type { EpisodeRow, ExternalSource, TitleRow, TitleStatus, TitleType } from '../types/database'
 import { useAuthStore } from './auth'
+import { useNsfwStore } from './nsfw'
+import { getAdultFlags } from '../lib/anilist'
+import { getMovieDetails, getTvDetails } from '../lib/tmdb'
 
 interface NewTitleInput {
   name: string
@@ -13,7 +16,11 @@ interface NewTitleInput {
   rating?: number | null
   external_source?: ExternalSource | null
   external_id?: string | null
+  adult?: boolean
 }
+
+// i titoli già in lista si controllano (per adulti o no) una volta per sessione
+let adultChecked = false
 
 interface ImportedEpisode {
   episodeNumber: number
@@ -30,6 +37,14 @@ export const useTitlesStore = defineStore('titles', {
     error: null as string | null,
   }),
   getters: {
+    /** senza titoli +18: profilo, statistiche e obiettivi contano solo questi, in qualsiasi modalità */
+    clean: (state) => state.titles.filter((t) => !t.adult),
+    /** quelli da mostrare adesso: in modalità normale niente +18; in modalità +18 solo loro, o tutto con "Unisci le librerie" */
+    shown(state): TitleRow[] {
+      const nsfw = useNsfwStore()
+      if (!nsfw.on) return state.titles.filter((t) => !t.adult)
+      return nsfw.merge ? state.titles : state.titles.filter((t) => !!t.adult)
+    },
     byType: (state) => (type: TitleType) => state.titles.filter((t) => t.type === type),
     byStatus: (state) => (status: TitleStatus) => state.titles.filter((t) => t.status === status),
     progress: (state) => (titleId: string) => {
@@ -51,19 +66,67 @@ export const useTitlesStore = defineStore('titles', {
         this.error = error.message
       } else {
         this.titles = data ?? []
+        this.checkAdult()
       }
       this.loading = false
+    },
+
+    /** Modalità +18: i titoli mai controllati (adult null) si chiedono ad AniList e TMDB e si salvano.
+     *  Se la colonna adult su Supabase non c'è ancora (adult assente) non si fa niente. */
+    async checkAdult() {
+      if (adultChecked) return
+      const todo = this.titles.filter((t) => t.adult === null && t.external_id)
+      if (!todo.length) return
+      adultChecked = true
+      const found = new Map<string, boolean>()
+      try {
+        // anime: a gruppi di 50 (id AniList, o id MyAnimeList per i vecchi da Jikan)
+        const anime = todo.filter((t) => t.external_source === 'anilist' || t.external_source === 'jikan')
+        for (let i = 0; i < anime.length; i += 50) {
+          const part = anime.slice(i, i + 50)
+          const num = (s: 'anilist' | 'jikan') => part.filter((t) => t.external_source === s).map((t) => Number(t.external_id))
+          const r = await getAdultFlags(num('anilist'), num('jikan'))
+          for (const t of part) {
+            const v = (t.external_source === 'anilist' ? r.ids : r.mal).get(Number(t.external_id))
+            if (v !== undefined) found.set(t.id, v)
+          }
+        }
+        // film e serie: uno alla volta, pochi per volta
+        const tmdb = todo.filter((t) => t.external_source === 'tmdb')
+        for (let i = 0; i < tmdb.length; i += 4) {
+          await Promise.all(
+            tmdb.slice(i, i + 4).map(async (t) => {
+              const d = t.type === 'movie' ? await getMovieDetails(Number(t.external_id)) : await getTvDetails(Number(t.external_id))
+              found.set(t.id, d.adult)
+            })
+          )
+        }
+      } catch {
+        // si riprova alla prossima apertura con quello che manca
+      }
+      for (const v of [true, false]) {
+        const ids = [...found].filter(([, a]) => a === v).map(([id]) => id)
+        if (!ids.length) continue
+        const { error } = await supabase.from('titles').update({ adult: v }).in('id', ids)
+        if (error) continue
+        for (const t of this.titles) if (ids.includes(t.id)) t.adult = v
+      }
     },
 
     async addTitle(input: NewTitleInput) {
       const auth = useAuthStore()
       if (!auth.user) throw new Error('Not authenticated')
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('titles')
         .insert({ ...input, user_id: auth.user.id })
         .select()
         .single()
-      if (error) throw error
+      // la colonna adult su Supabase non c'è ancora: si salva senza
+      if (error && 'adult' in input && /adult/i.test(error.message)) {
+        const { adult: _skip, ...rest } = input
+        ;({ data, error } = await supabase.from('titles').insert({ ...rest, user_id: auth.user.id }).select().single())
+      }
+      if (error || !data) throw error ?? new Error('insert failed')
       this.titles.unshift(data)
       return data
     },

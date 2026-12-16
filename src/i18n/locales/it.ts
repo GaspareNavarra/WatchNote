@@ -180,6 +180,7 @@ export default {
       dialogTitle: 'Scegli lingua',
     },
     sys: {
+      n18: 'Modalità +18',
       lead: 'Come appare WatchNote, le tue preferenze e il tuo account. Le modifiche si applicano subito.',
       look: 'Personalizza',
       prefs: 'Preferenze',
@@ -420,4 +421,19 @@ export default {
     },
   },
   profile,
+  n18: {
+    title: 'Modalità +18',
+    cardTitle: 'Libreria per adulti',
+    toastOn: 'Modalità +18 attiva',
+    toastOff: 'Modalità normale',
+    dlgText: 'Una libreria separata per i titoli per adulti: hentai e film per adulti. Non si vede nella Home normale, nel profilo, nelle statistiche né negli obiettivi.',
+    dlgHint: 'Per entrare devi avere almeno 18 anni. Si apre e si chiude tenendo premuto il logo; ogni volta che riapri WatchNote riparte in modalità normale.',
+    dlgOk: 'Ho almeno 18 anni',
+    dlgCancel: 'Annulla',
+    exit: 'Esci dalla modalità +18',
+    exitAria: 'Modalità +18 attiva: tocca per uscire',
+    merge: 'Unisci le librerie',
+    mergeHint: 'In questa modalità vedi anche i titoli normali. La Home normale resta sempre senza titoli +18',
+    cardHint: 'Il rosso vale solo in questa modalità: uscendo torna il tuo colore. I titoli +18 non entrano mai nel profilo, nelle statistiche e negli obiettivi.',
+  },
 }

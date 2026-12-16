@@ -15,12 +15,24 @@ import type { Categoria, Stato, Titolo } from '../lib/titoliUi'
 import { statoColor } from '../lib/titoliUi'
 import HomeTitleCard from '../components/HomeTitleCard.vue'
 import BrandMark from '../components/BrandMark.vue'
+import NsfwExit from '../components/nsfw/NsfwExit.vue'
+import { NSFW_RED, useNsfwStore } from '../stores/nsfw'
+import { useThemeStore } from '../stores/theme'
 
 defineOptions({ name: 'HomeView' })
 
 const router = useRouter()
 const titlesStore = useTitlesStore()
 const profileStore = useProfileStore()
+const nsfw = useNsfwStore()
+const theme = useThemeStore()
+// il logo della testata del telefono (su computer c'è quello in alto): tocco breve = disturbo, pressione lunga = modalità +18
+const PHONE = matchMedia('(max-width: 860px)')
+const logo = {
+  enabled: () => PHONE.matches,
+  color: () => (nsfw.on ? theme.accent : NSFW_RED),
+  fire: () => nsfw.request(),
+}
 const { t } = useI18n({ useScope: 'global' })
 
 const avatarLoadError = ref(false)
@@ -44,7 +56,8 @@ function toStato(status: TitleStatus): Stato {
 }
 
 const titoli = computed<Titolo[]>(() =>
-  titlesStore.titles.map((t) => {
+  // in modalità normale niente titoli +18; in modalità +18 solo loro (o tutto, con "Unisci le librerie")
+  titlesStore.shown.map((t) => {
     const categoria = toCategoria(t.type)
     const isMovie = categoria === 'film'
     const prog = titlesStore.progress(t.id)
@@ -125,13 +138,14 @@ function apriDettaglio(t: Titolo) {
 <template>
   <div class="home-screen">
     <header class="home-header">
-      <div class="brand">
+      <div v-nsfw-logo="logo" class="brand" data-nsfw-logo>
         <BrandMark />
         <div class="header-text">
-          <h1>WatchNote</h1>
+          <h1 class="wave-word">WatchNote</h1>
           <p>{{ t('home.titleCount', { count: titoli.length }) }}</p>
         </div>
       </div>
+      <NsfwExit v-if="nsfw.on" class="home-n18" />
       <button type="button" class="profile-avatar-btn" @click="goToProfile">
         <span v-if="profileStore.profile?.nickname" class="profile-nickname">{{ profileStore.profile.nickname }}</span>
         <Avatar
@@ -284,6 +298,13 @@ function apriDettaglio(t: Titolo) {
   color: var(--dim);
 }
 
+.home-n18 {
+  margin-left: auto;
+}
+.home-n18 + .profile-avatar-btn {
+  margin-left: 0;
+}
+
 .profile-avatar-btn {
   flex-shrink: 0;
   margin-left: auto;
@@ -321,6 +342,7 @@ function apriDettaglio(t: Titolo) {
 @media (min-width: 861px) {
   .brand :deep(.brand-mark),
   .header-text h1,
+  .home-n18,
   .profile-avatar-btn {
     display: none;
   }

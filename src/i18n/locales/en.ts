@@ -180,6 +180,7 @@ export default {
       dialogTitle: 'Choose language',
     },
     sys: {
+      n18: '18+ mode',
       lead: 'How WatchNote looks, your preferences and your account. Changes apply right away.',
       look: 'Customize',
       prefs: 'Preferences',
@@ -420,4 +421,19 @@ export default {
     },
   },
   profile,
+  n18: {
+    title: '18+ mode',
+    cardTitle: 'Adult library',
+    toastOn: '18+ mode on',
+    toastOff: 'Normal mode',
+    dlgText: 'A separate library for adult titles: hentai and adult movies. It never shows in the normal Home, your profile, stats or achievements.',
+    dlgHint: 'You must be at least 18 to enter. Open and close it by holding down the logo; every time you reopen WatchNote it starts in normal mode.',
+    dlgOk: "I'm 18 or older",
+    dlgCancel: 'Cancel',
+    exit: 'Leave 18+ mode',
+    exitAria: '18+ mode on: tap to leave',
+    merge: 'Merge libraries',
+    mergeHint: 'In this mode you also see your normal titles. The normal Home never shows 18+ titles',
+    cardHint: 'Red only applies in this mode: leaving brings your colour back. 18+ titles never count in your profile, stats or achievements.',
+  },
 }
