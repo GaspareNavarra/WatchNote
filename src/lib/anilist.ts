@@ -64,21 +64,43 @@ function acquireSlot(): Promise<void> {
   return next
 }
 
-const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504])
-const MAX_RETRIES = 5
+const MAX_RETRIES = 3
 
-async function anilistFetch<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+// Quando AniList risponde 429 (troppe richieste) la risposta arriva senza intestazioni CORS: il browser
+// la blocca e fetch fallisce come se mancasse la rete. AniList blocca per circa un minuto, e riprovare
+// subito allunga il blocco: allora ci si ferma tutti (ogni richiesta della pagina) fino a COOLDOWN.
+const COOLDOWN_MS = 65_000
+let blockedUntil = 0
+const THROTTLED = 'Troppe richieste ad AniList: riprova tra un minuto.'
+
+// Le risposte uguali (stessa query, stesse variabili) si riusano per 10 minuti: cambiare modalità,
+// tornare su Cerca o ripetere una ricerca non chiede di nuovo ad AniList.
+const CACHE_MS = 10 * 60_000
+const CACHE_MAX = 150
+const cache = new Map<string, { at: number; data: Promise<unknown> }>()
+
+function anilistFetch<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+  const key = query + JSON.stringify(variables)
+  const hit = cache.get(key)
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data as Promise<T>
+  const data = anilistRequest<T>(query, variables)
+  cache.set(key, { at: Date.now(), data })
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!)
+  // gli errori non si tengono: la prossima volta si riprova
+  data.catch(() => {
+    if (cache.get(key)?.data === data) cache.delete(key)
+  })
+  return data
+}
+
+async function anilistRequest<T>(query: string, variables: Record<string, unknown>): Promise<T> {
   let lastError: Error = new Error('AniList: richiesta fallita')
-  let retryAfterMs = 0
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    if (retryAfterMs > 0) {
-      await sleep(retryAfterMs)
-      retryAfterMs = 0
-    } else if (attempt > 0) {
-      await sleep(600 * attempt)
-    }
+    if (Date.now() < blockedUntil) throw new Error(THROTTLED)
+    if (attempt > 0) await sleep(1500 * attempt)
     await acquireSlot()
+    if (Date.now() < blockedUntil) throw new Error(THROTTLED)
 
     let res: Response
     try {
@@ -88,8 +110,10 @@ async function anilistFetch<T>(query: string, variables: Record<string, unknown>
         body: JSON.stringify({ query, variables }),
       })
     } catch {
-      lastError = new Error('Impossibile contattare AniList. Riprova più tardi.')
-      continue
+      // senza rete è un'altra storia; con la rete è quasi sempre il 429 nascosto dal CORS
+      if (navigator.onLine === false) throw new Error('Impossibile contattare AniList: sei offline.')
+      blockedUntil = Date.now() + COOLDOWN_MS
+      throw new Error(THROTTLED)
     }
 
     if (res.ok) {
@@ -101,22 +125,15 @@ async function anilistFetch<T>(query: string, variables: Record<string, unknown>
     }
 
     if (res.status === 429) {
-      lastError = new Error('Troppe richieste ad AniList. Riprova tra qualche istante.')
-      // AniList's own limit (30/min) is enforced by acquireSlot() above, so a 429 here means the
-      // shared upstream quota (across other tabs/sessions on this IP) is currently throttled.
-      // Respect Retry-After if the server sent one.
-      const retryAfterHeader = res.headers.get('retry-after')
-      const parsed = retryAfterHeader ? Number(retryAfterHeader) : NaN
-      retryAfterMs = Number.isFinite(parsed) ? parsed * 1000 : 2000 * (attempt + 1)
-    } else if (res.status >= 500) {
+      const retryAfter = Number(res.headers.get('retry-after'))
+      blockedUntil = Date.now() + (Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : COOLDOWN_MS)
+      throw new Error(THROTTLED)
+    }
+    if (res.status >= 500) {
       lastError = new Error('AniList non risponde al momento. Riprova tra qualche istante.')
-    } else {
-      lastError = new Error(`AniList error ${res.status}: ${res.statusText}`)
+      continue
     }
-
-    if (!RETRYABLE_STATUSES.has(res.status)) {
-      throw lastError
-    }
+    throw new Error(`AniList error ${res.status}: ${res.statusText}`)
   }
 
   throw lastError
