@@ -215,3 +215,9 @@ export async function getSeasonEpisodes(tvId: number, seasonNumber: number): Pro
 export function tmdbPosterUrl(posterPath: string | null): string | null {
   return posterPath ? `${TMDB_IMAGE_BASE_URL}${posterPath}` : null
 }
+
+/** Hentai per TMDB: spesso non è segnato "adult", ma ha la parola chiave "hentai" */
+export async function hasHentaiKeyword(kind: 'movie' | 'tv', id: number): Promise<boolean> {
+  const d = await tmdbFetch<{ keywords?: { name: string }[]; results?: { name: string }[] }>(`/${kind}/${id}/keywords`)
+  return (d.keywords ?? d.results ?? []).some((k) => /hentai/i.test(k.name))
+}

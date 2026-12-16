@@ -434,6 +434,11 @@ export default {
     exitAria: 'Modalità +18 attiva: tocca per uscire',
     merge: 'Unisci le librerie',
     mergeHint: 'In questa modalità vedi anche i titoli normali. La Home normale resta sempre senza titoli +18',
+    moveIn: 'Sposta in +18',
+    moveOut: 'Togli da +18',
+    movedIn: 'Spostato nella libreria +18',
+    movedOut: 'Tornato nella libreria normale',
+    moveError: 'Non riesco a spostarlo',
     cardHint: 'Il rosso vale solo in questa modalità: uscendo torna il tuo colore. I titoli +18 non entrano mai nel profilo, nelle statistiche e negli obiettivi.',
   },
 }

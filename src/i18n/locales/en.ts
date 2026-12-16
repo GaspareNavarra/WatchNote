@@ -434,6 +434,11 @@ export default {
     exitAria: '18+ mode on: tap to leave',
     merge: 'Merge libraries',
     mergeHint: 'In this mode you also see your normal titles. The normal Home never shows 18+ titles',
+    moveIn: 'Move to 18+',
+    moveOut: 'Remove from 18+',
+    movedIn: 'Moved to the 18+ library',
+    movedOut: 'Back in the normal library',
+    moveError: "Couldn't move it",
     cardHint: 'Red only applies in this mode: leaving brings your colour back. 18+ titles never count in your profile, stats or achievements.',
   },
 }

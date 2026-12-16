@@ -55,6 +55,19 @@ watch(
   },
   { immediate: true }
 )
+// a mano: un titolo entra o esce dalla libreria +18 (solo per chi ha già confermato l'età)
+const canMoveAdult = computed(() => !!title.value && title.value.adult !== undefined && (nsfw.on || nsfw.ok))
+async function toggleAdult() {
+  const cur = title.value
+  if (!cur) return
+  const to = !cur.adult
+  try {
+    await titlesStore.setAdult(cur.id, to)
+    toast.add({ severity: 'success', summary: t(to ? 'n18.movedIn' : 'n18.movedOut'), life: 2000 })
+  } catch (e) {
+    toast.add({ severity: 'error', summary: t('n18.moveError'), detail: e instanceof Error ? e.message : undefined, life: 5000 })
+  }
+}
 const episodes = computed(() => (effectiveId.value ? titlesStore.episodesByTitle[effectiveId.value] ?? [] : []))
 
 const isMovie = computed(() => (effectiveId.value ? title.value?.type === 'movie' : props.type === 'movie'))
@@ -345,6 +358,16 @@ async function onClearAllEpisodes(seasonNumber: number) {
               option-value="value"
               class="type-select"
               @update:model-value="handleTypeChange"
+            />
+            <Button
+              v-if="canMoveAdult"
+              :label="title?.adult ? t('n18.moveOut') : t('n18.moveIn')"
+              :icon="title?.adult ? 'pi pi-eye' : 'pi pi-eye-slash'"
+              severity="secondary"
+              outlined
+              size="small"
+              class="adult-move"
+              @click="toggleAdult"
             />
           </div>
           <p v-if="displayOverview" class="overview">{{ displayOverview }}</p>

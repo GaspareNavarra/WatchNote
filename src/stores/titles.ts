@@ -4,7 +4,7 @@ import type { EpisodeRow, ExternalSource, TitleRow, TitleStatus, TitleType } fro
 import { useAuthStore } from './auth'
 import { useNsfwStore } from './nsfw'
 import { getAdultFlags } from '../lib/anilist'
-import { getMovieDetails, getTvDetails } from '../lib/tmdb'
+import { getMovieDetails, getTvDetails, hasHentaiKeyword } from '../lib/tmdb'
 
 interface NewTitleInput {
   name: string
@@ -21,6 +21,18 @@ interface NewTitleInput {
 
 // i titoli già in lista si controllano (per adulti o no) una volta per sessione
 let adultChecked = false
+const RESCAN_KEY = 'watchnote-18scan'
+const RESCAN = '2'
+
+/** MyAnimeList (via Jikan): hentai se classificato "Rx" o con il genere Hentai. Max ~3 richieste al secondo. */
+async function jikanIsHentai(malId: number): Promise<boolean> {
+  await new Promise((r) => setTimeout(r, 400))
+  const res = await fetch(`https://api.jikan.moe/v4/anime/${malId}`)
+  if (res.status === 404) return false
+  if (!res.ok) throw new Error(`Jikan ${res.status}`)
+  const d = (await res.json()) as { data?: { rating?: string | null; genres?: { name: string }[] } }
+  return /^Rx/i.test(d.data?.rating ?? '') || !!d.data?.genres?.some((g) => /hentai/i.test(g.name))
+}
 
 interface ImportedEpisode {
   episodeNumber: number
@@ -71,46 +83,79 @@ export const useTitlesStore = defineStore('titles', {
       this.loading = false
     },
 
-    /** Modalità +18: i titoli mai controllati (adult null) si chiedono ad AniList e TMDB e si salvano.
+    /** Modalità +18: i titoli mai controllati (adult null) si chiedono ad AniList, Jikan e TMDB e si salvano.
+     *  Una volta per dispositivo (RESCAN) si ricontrollano anche quelli già segnati "non per adulti",
+     *  perché il primo controllo non guardava le parole chiave di TMDB né MyAnimeList.
      *  Se la colonna adult su Supabase non c'è ancora (adult assente) non si fa niente. */
     async checkAdult() {
       if (adultChecked) return
-      const todo = this.titles.filter((t) => t.adult === null && t.external_id)
-      if (!todo.length) return
+      const rescan = localStorage.getItem(RESCAN_KEY) !== RESCAN
+      const todo = this.titles.filter((t) => t.external_id && (t.adult === null || (rescan && t.adult === false)))
+      if (!todo.length) {
+        if (rescan && this.titles.some((t) => t.adult !== undefined)) localStorage.setItem(RESCAN_KEY, RESCAN)
+        return
+      }
       adultChecked = true
       const found = new Map<string, boolean>()
-      try {
-        // anime: a gruppi di 50 (id AniList, o id MyAnimeList per i vecchi da Jikan)
-        const anime = todo.filter((t) => t.external_source === 'anilist' || t.external_source === 'jikan')
-        for (let i = 0; i < anime.length; i += 50) {
-          const part = anime.slice(i, i + 50)
-          const num = (s: 'anilist' | 'jikan') => part.filter((t) => t.external_source === s).map((t) => Number(t.external_id))
+      let complete = true
+      // anime: a gruppi di 50 (id AniList, o id MyAnimeList per i vecchi da Jikan)
+      const anime = todo.filter((t) => t.external_source === 'anilist' || t.external_source === 'jikan')
+      for (let i = 0; i < anime.length; i += 50) {
+        const part = anime.slice(i, i + 50)
+        const num = (s: 'anilist' | 'jikan') => part.filter((t) => t.external_source === s).map((t) => Number(t.external_id))
+        try {
           const r = await getAdultFlags(num('anilist'), num('jikan'))
           for (const t of part) {
             const v = (t.external_source === 'anilist' ? r.ids : r.mal).get(Number(t.external_id))
             if (v !== undefined) found.set(t.id, v)
           }
+        } catch {
+          complete = false
         }
-        // film e serie: uno alla volta, pochi per volta
-        const tmdb = todo.filter((t) => t.external_source === 'tmdb')
-        for (let i = 0; i < tmdb.length; i += 4) {
-          await Promise.all(
-            tmdb.slice(i, i + 4).map(async (t) => {
-              const d = t.type === 'movie' ? await getMovieDetails(Number(t.external_id)) : await getTvDetails(Number(t.external_id))
-              found.set(t.id, d.adult)
-            })
-          )
+      }
+      // i vecchi da Jikan che AniList non conosce (o non segna): si chiede a MyAnimeList ("Rx - Hentai")
+      for (const t of anime) {
+        if (t.external_source !== 'jikan' || found.get(t.id) === true) continue
+        try {
+          const v = await jikanIsHentai(Number(t.external_id))
+          found.set(t.id, v || !!found.get(t.id))
+        } catch {
+          complete = false
         }
-      } catch {
-        // si riprova alla prossima apertura con quello che manca
+      }
+      // film e serie: "adult" di TMDB o la parola chiave "hentai", pochi per volta
+      const tmdb = todo.filter((t) => t.external_source === 'tmdb')
+      for (let i = 0; i < tmdb.length; i += 4) {
+        await Promise.all(
+          tmdb.slice(i, i + 4).map(async (t) => {
+            try {
+              const id = Number(t.external_id)
+              const kind = t.type === 'movie' ? 'movie' : 'tv'
+              const d = kind === 'movie' ? await getMovieDetails(id) : await getTvDetails(id)
+              found.set(t.id, !!d.adult || (await hasHentaiKeyword(kind, id)))
+            } catch {
+              complete = false
+            }
+          })
+        )
       }
       for (const v of [true, false]) {
-        const ids = [...found].filter(([, a]) => a === v).map(([id]) => id)
+        // un titolo già segnato "non per adulti" si tocca solo se ora risulta per adulti
+        const ids = [...found].filter(([id, a]) => a === v && this.titles.find((t) => t.id === id)?.adult !== v).map(([id]) => id)
         if (!ids.length) continue
         const { error } = await supabase.from('titles').update({ adult: v }).in('id', ids)
-        if (error) continue
+        if (error) {
+          complete = false
+          continue
+        }
         for (const t of this.titles) if (ids.includes(t.id)) t.adult = v
       }
+      if (complete) localStorage.setItem(RESCAN_KEY, RESCAN)
+    },
+
+    /** A mano, dalla pagina del titolo: lo sposta dentro o fuori dalla libreria +18 */
+    async setAdult(id: string, adult: boolean) {
+      await this.updateTitle(id, { adult })
     },
 
     async addTitle(input: NewTitleInput) {
