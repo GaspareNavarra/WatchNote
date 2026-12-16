@@ -349,8 +349,4 @@ export default {
       text: '{name} su WatchNote',
     },
   },
-  acct: {
-    title: 'Account',
-    email: 'Email',
-  },
 }

@@ -12,10 +12,10 @@ import Dialog from 'primevue/dialog'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import ProgressSpinner from 'primevue/progressspinner'
-import { useTicketsStore } from '../../stores/tickets'
-import { useProfileStore } from '../../stores/profile'
-import type { FeatureRequestStatus } from '../../types/database'
-import BackButton from '../../components/BackButton.vue'
+import { useTicketsStore } from '../stores/tickets'
+import { useProfileStore } from '../stores/profile'
+import type { FeatureRequestStatus } from '../types/database'
+import BackButton from '../components/BackButton.vue'
 
 const store = useTicketsStore()
 const profileStore = useProfileStore()
@@ -167,7 +167,7 @@ async function confirmDelete() {
 
 <template>
   <div class="page">
-    <BackButton :to="{ name: 'settings' }" />
+    <BackButton />
     <h1>{{ t('settings.tickets.title') }}</h1>
     <p class="hint">{{ t('settings.tickets.subtitle') }}</p>
 
