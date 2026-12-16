@@ -17,6 +17,8 @@ export type TitleRow = {
   watch_count: number
   /** ultima volta che il film è stato segnato visto (trigger titles_set_watched_at) */
   watched_at?: string | null
+  /** per adulti (modalità +18). null = non ancora controllato; assente = colonna non ancora creata su Supabase */
+  adult?: boolean | null
   created_at: string
   updated_at: string
 }

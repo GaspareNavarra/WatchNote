@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { updatePrimaryPalette } from '@primeuix/themes'
 import { DEFAULT_ACCENT, HEX_RE, onAccent, paletteFrom } from '../theme/cardinal'
+import { NSFW_RED, useNsfwStore } from './nsfw'
 
 // Un solo tema, quello in stile Cardinal: si regolano colore di sistema, vetro e atmosfera.
 const STORAGE_KEY = 'watchnote-look'
@@ -65,15 +66,17 @@ export const useThemeStore = defineStore('theme', {
       const root = document.documentElement
       const s = root.style
       root.classList.add('dark-mode')
-      s.setProperty('--accent', this.accent)
-      s.setProperty('--on-accent', onAccent(this.accent))
+      // in modalità +18 il colore è il rosso del divieto; il tuo resta salvato e torna uscendo
+      const accent = useNsfwStore().on ? NSFW_RED : this.accent
+      s.setProperty('--accent', accent)
+      s.setProperty('--on-accent', onAccent(accent))
       s.setProperty('--glass-a', String(this.glass))
       s.setProperty('--blur', `${this.blur}px`)
       s.setProperty('--depth', String(this.depth))
       root.classList.toggle('scan', this.scan)
-      if (paletteOf !== this.accent) {
-        updatePrimaryPalette(paletteFrom(this.accent))
-        paletteOf = this.accent
+      if (paletteOf !== accent) {
+        updatePrimaryPalette(paletteFrom(accent))
+        paletteOf = accent
       }
       try {
         localStorage.setItem(

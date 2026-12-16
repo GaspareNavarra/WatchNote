@@ -666,3 +666,13 @@ create trigger titles_set_watched_at
   before update on public.titles
   for each row
   execute function public.set_watched_at();
+
+-- ============================================================
+-- Modalità +18 (come Cardinal)
+-- titoli per adulti: hentai su AniList, "adult" su TMDB. null = non ancora
+-- controllato (l'app lo controlla da sola e lo salva). Non entrano mai in
+-- profilo, statistiche e obiettivi; si vedono solo nella modalità +18.
+-- Si può rilanciare.
+-- ============================================================
+
+alter table public.titles add column if not exists adult boolean;

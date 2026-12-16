@@ -20,7 +20,8 @@ export const useProgressStore = defineStore('progress', {
   getters: {
     lib(): Lib {
       const titles = useTitlesStore()
-      return { titles: titles.titles, eps: titles.episodesByTitle }
+      // i titoli +18 non contano mai: né statistiche, né obiettivi, né riepiloghi
+      return { titles: titles.clean, eps: titles.episodesByTitle }
     },
     got(): Record<string, number> {
       return useProfileStore().profile?.achievements ?? {}

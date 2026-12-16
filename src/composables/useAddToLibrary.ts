@@ -22,6 +22,7 @@ export function useAddToLibrary() {
         overview: result.overview || null,
         external_source: result.type === 'anime' ? 'anilist' : 'tmdb',
         external_id: String(result.id),
+        adult: !!result.adult,
       })
 
       if (result.type === 'series') {

@@ -9,12 +9,14 @@ import './fonts.css'
 import './style.css'
 import './styles/profile.css'
 import './styles/settings.css'
+import './styles/nsfw.css'
 import App from './App.vue'
 import router from './router'
 import { useThemeStore } from './stores/theme'
 import { useLocaleStore } from './stores/locale'
 import { i18n } from './i18n'
 import { installFx } from './lib/fx'
+import { vNsfwLogo } from './lib/nsfw'
 
 const app = createApp(App)
 
@@ -35,6 +37,7 @@ app.use(PrimeVue, {
 })
 app.use(ToastService)
 app.use(ConfirmationService)
+app.directive('nsfw-logo', vNsfwLogo)
 
 useThemeStore().apply()
 await useLocaleStore().init()

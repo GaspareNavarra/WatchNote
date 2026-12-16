@@ -10,6 +10,9 @@ import { useNotificationsStore } from '../stores/notifications'
 import { useProfileStore } from '../stores/profile'
 import type { MessageRow } from '../types/database'
 import BrandMark from './BrandMark.vue'
+import NsfwExit from './nsfw/NsfwExit.vue'
+import { NSFW_RED, useNsfwStore } from '../stores/nsfw'
+import { useThemeStore } from '../stores/theme'
 
 // La barra delle pagine di Cardinal: su computer sta in una testata fissa in alto con il marchio,
 // su telefono è una pastiglia di vetro fissa in basso. Una pastiglia del colore di sistema
@@ -24,6 +27,14 @@ const friendsStore = useFriendsStore()
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
 const profileStore = useProfileStore()
+const nsfw = useNsfwStore()
+const theme = useThemeStore()
+// il logo: tocco breve = disturbo, pressione lunga = modalità +18 (per uscire l'onda è del tuo colore)
+const logo = {
+  enabled: () => true,
+  color: () => (nsfw.on ? theme.accent : NSFW_RED),
+  fire: () => nsfw.request(),
+}
 
 // Foto profilo in alto a destra (solo su computer: sul telefono la home ha la sua)
 const avatarError = ref(false)
@@ -136,9 +147,9 @@ onUnmounted(() => {
 
 <template>
   <header class="top">
-    <RouterLink :to="{ name: 'home' }" class="brand" aria-label="WatchNote">
+    <RouterLink v-nsfw-logo="logo" :to="{ name: 'home' }" class="brand" data-nsfw-logo aria-label="WatchNote">
       <BrandMark />
-      <span class="brand-word">WatchNote</span>
+      <span class="brand-word wave-word">WatchNote</span>
     </RouterLink>
 
     <nav ref="navEl" class="nav" :class="{ 'nav-hidden': !visible }" :aria-label="t('nav.label')">
@@ -163,19 +174,22 @@ onUnmounted(() => {
       </RouterLink>
     </nav>
 
-    <RouterLink
-      :to="{ name: 'profile' }"
-      class="me"
-      :class="{ active: profileActive }"
-      :aria-label="t('settings.account.title')"
-      :aria-current="profileActive ? 'page' : undefined"
-    >
-      <span v-if="profileStore.profile?.nickname" class="me-name">{{ profileStore.profile.nickname }}</span>
-      <span class="me-pic">
-        <img v-if="avatarUrl" :src="avatarUrl" alt="" @error="avatarError = true" />
-        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg>
-      </span>
-    </RouterLink>
+    <div class="top-right">
+      <NsfwExit v-if="nsfw.on" />
+      <RouterLink
+        :to="{ name: 'profile' }"
+        class="me"
+        :class="{ active: profileActive }"
+        :aria-label="t('settings.account.title')"
+        :aria-current="profileActive ? 'page' : undefined"
+      >
+        <span v-if="profileStore.profile?.nickname" class="me-name">{{ profileStore.profile.nickname }}</span>
+        <span class="me-pic">
+          <img v-if="avatarUrl" :src="avatarUrl" alt="" @error="avatarError = true" />
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg>
+        </span>
+      </RouterLink>
+    </div>
   </header>
 </template>
 
@@ -229,7 +243,14 @@ onUnmounted(() => {
   text-shadow: 0 0 18px var(--glow);
 }
 
-/* ---------- Profilo, in alto a destra ---------- */
+/* ---------- Profilo (e mini divieto +18), in alto a destra ---------- */
+.top-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 .me {
   justify-self: end;
   display: inline-flex;
@@ -391,7 +412,7 @@ onUnmounted(() => {
     display: contents;
   }
   .brand,
-  .me {
+  .top-right {
     display: none;
   }
   .nav {

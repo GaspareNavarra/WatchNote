@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useConfirm } from 'primevue/useconfirm'
@@ -10,6 +10,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import { useTitlesStore } from '../stores/titles'
+import { useNsfwStore } from '../stores/nsfw'
 import { useAddToLibrary } from '../composables/useAddToLibrary'
 import { getTvDetails, getSeasonEpisodes, getMovieDetails, tmdbPosterUrl } from '../lib/tmdb'
 import { getAnimeDetails, getAnimeEpisodes } from '../lib/anilist'
@@ -34,7 +35,7 @@ const { importingId, handleImport } = useAddToLibrary()
 const loading = ref(true)
 
 const justAddedId = ref<string | null>(null)
-const previewInfo = ref<{ name: string; overview: string; posterUrl: string | null; year: string | null } | null>(
+const previewInfo = ref<{ name: string; overview: string; posterUrl: string | null; year: string | null; adult: boolean } | null>(
   null
 )
 const previewSeasons = ref<{ seasonNumber: number; episodes: { episodeNumber: number; name: string | null }[] }[]>([])
@@ -43,6 +44,16 @@ const effectiveId = computed(() => props.id ?? justAddedId.value)
 
 const title = computed(() =>
   effectiveId.value ? titlesStore.titles.find((t) => t.id === effectiveId.value) : undefined
+)
+// un titolo +18 si apre solo in modalità +18: fuori (o uscendo mentre è aperto) si torna alla Home
+const nsfw = useNsfwStore()
+const adultHere = computed(() => !!(title.value?.adult || previewInfo.value?.adult))
+watch(
+  () => adultHere.value && !nsfw.on,
+  (blocked) => {
+    if (blocked) router.replace({ name: 'home' })
+  },
+  { immediate: true }
 )
 const episodes = computed(() => (effectiveId.value ? titlesStore.episodesByTitle[effectiveId.value] ?? [] : []))
 
@@ -114,6 +125,7 @@ const previewResult = computed<UnifiedResult | null>(() => {
     overview: previewInfo.value.overview,
     posterUrl: previewInfo.value.posterUrl,
     year: previewInfo.value.year,
+    adult: previewInfo.value.adult,
   }
 })
 
@@ -128,6 +140,7 @@ async function loadPreview() {
       overview: details.overview,
       posterUrl: tmdbPosterUrl(details.posterPath),
       year: details.year,
+      adult: details.adult,
     }
   } else if (props.type === 'series') {
     const details = await getTvDetails(externalIdNum)
@@ -136,6 +149,7 @@ async function loadPreview() {
       overview: details.overview,
       posterUrl: tmdbPosterUrl(details.posterPath),
       year: details.year,
+      adult: details.adult,
     }
     const seasonsData = []
     for (const season of details.seasons) {
@@ -153,6 +167,7 @@ async function loadPreview() {
       overview: info.synopsis,
       posterUrl: info.imageUrl,
       year: info.year ? String(info.year) : null,
+      adult: info.adult,
     }
     const eps = await getAnimeEpisodes(externalIdNum)
     previewSeasons.value =
