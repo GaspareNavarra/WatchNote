@@ -641,3 +641,28 @@ begin
     alter publication supabase_realtime add table public.messages;
   end if;
 end $$;
+
+-- ============================================================
+-- Profilo in stile Cardinal
+-- sfondo dell'intestazione (uno già pronto o una foto), obiettivi sbloccati
+-- ({ id: ms }, restano sbloccati anche togliendo titoli) e riepiloghi già
+-- usciti, fermati alla fine del periodo ({ "2026-anno": { at, d } }).
+-- La foto di sfondo sta nel bucket avatars, in {user_id}/banner: le regole
+-- qui sopra (cartella = id dell'utente) valgono già anche per lei.
+-- Si può rilanciare.
+-- ============================================================
+
+alter table public.profiles add column if not exists banner text not null default 'vetro';
+alter table public.profiles add column if not exists banner_img text;
+alter table public.profiles add column if not exists achievements jsonb not null default '{}'::jsonb;
+alter table public.profiles add column if not exists wrapped jsonb not null default '{}'::jsonb;
+
+-- film: quando è stato visto l'ultima volta (come watched_at degli episodi),
+-- serve ai riepiloghi e alle statistiche mese per mese
+alter table public.titles add column if not exists watched_at timestamptz;
+
+drop trigger if exists titles_set_watched_at on public.titles;
+create trigger titles_set_watched_at
+  before update on public.titles
+  for each row
+  execute function public.set_watched_at();

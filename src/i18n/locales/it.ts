@@ -1,3 +1,5 @@
+import profile from './profile.it'
+
 export default {
   nav: {
     label: 'Sezioni',
@@ -19,7 +21,7 @@ export default {
     },
     account: {
       title: 'Profilo',
-      subtitle: 'Foto, nome e bio',
+      subtitle: 'Livello, obiettivi, statistiche e riepiloghi',
       nickname: 'Nickname',
       nicknamePlaceholder: 'Il tuo nome',
       bio: 'Descrizione',
@@ -384,4 +386,5 @@ export default {
       genericError: 'Si è verificato un errore',
     },
   },
+  profile,
 }

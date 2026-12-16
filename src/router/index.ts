@@ -78,6 +78,7 @@ const router = createRouter({
     },
     {
       path: '/settings/account',
+      alias: '/profile',
       name: 'settings-account',
       component: () => import('../views/settings/AccountSettingsView.vue'),
       meta: { tab: 'settings' },

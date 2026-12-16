@@ -15,6 +15,8 @@ export type TitleRow = {
   external_source: ExternalSource | null
   external_id: string | null
   watch_count: number
+  /** ultima volta che il film è stato segnato visto (trigger titles_set_watched_at) */
+  watched_at?: string | null
   created_at: string
   updated_at: string
 }
@@ -37,6 +39,13 @@ export type ProfileRow = {
   avatar_url: string | null
   is_admin: boolean
   friend_code: string
+  /** sfondo dell'intestazione del profilo: uno già pronto (vetro, griglia, …) o 'foto' */
+  banner?: string | null
+  banner_img?: string | null
+  /** obiettivi sbloccati: { id: ms } */
+  achievements?: Record<string, number> | null
+  /** riepiloghi già usciti e fermati: { '2026-anno': { at, d } } */
+  wrapped?: Record<string, { at: number; d: unknown }> | null
   created_at: string
   updated_at: string
 }
