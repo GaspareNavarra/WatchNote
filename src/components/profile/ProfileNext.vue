@@ -6,6 +6,7 @@ import { useProgressStore } from '../../stores/progress'
 import { POINTS, nearest } from '../../lib/profile/achievements'
 import { useFmt } from '../../lib/profile/fmt'
 import AchvBadge from './AchvBadge.vue'
+import { vReveal } from '../../lib/fx'
 
 const emit = defineEmits<{ track: [string]; all: [] }>()
 const { t } = useI18n({ useScope: 'global' })
@@ -20,8 +21,8 @@ const near = computed(() => nearest(progress.stats, progress.got))
       <h2 id="nx-h" class="h-sec">{{ t('profile.next.title') }}</h2>
       <button class="pf-btn ghost" type="button" @click="emit('all')">{{ t('profile.next.all') }}</button>
     </div>
-    <ul class="nx-list">
-      <li v-for="{ t: tr, s } in near" :key="tr.id">
+    <ul v-reveal class="nx-list rv-list">
+      <li v-for="({ t: tr, s }, i) in near" :key="tr.id" :style="{ '--k': i }">
         <button type="button" class="achv-next glass" @click="emit('track', tr.id)">
           <AchvBadge :tier="s.next!.tier" :goal="s.next!.goal" />
           <span>

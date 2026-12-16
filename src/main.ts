@@ -13,6 +13,7 @@ import router from './router'
 import { useThemeStore } from './stores/theme'
 import { useLocaleStore } from './stores/locale'
 import { i18n } from './i18n'
+import { installFx } from './lib/fx'
 
 const app = createApp(App)
 
@@ -38,3 +39,4 @@ useThemeStore().apply()
 await useLocaleStore().init()
 
 app.mount('#app')
+installFx()

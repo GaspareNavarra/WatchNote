@@ -8,6 +8,7 @@ import { useAuthStore } from '../../stores/auth'
 import { ACHIEVEMENTS, CATS, POINTS, TRACKS, trackState, type Track } from '../../lib/profile/achievements'
 import { useFmt } from '../../lib/profile/fmt'
 import AchvBadge from './AchvBadge.vue'
+import { vReveal } from '../../lib/fx'
 
 const emit = defineEmits<{ track: [string] }>()
 const { t } = useI18n({ useScope: 'global' })
@@ -73,9 +74,9 @@ const cats = computed(() =>
       <h2 id="achv-h" class="h-sec">{{ t('profile.achv.title') }}</h2>
       <p class="pf-sub">{{ t('profile.achv.sub', { n: unlocked, all: ACHIEVEMENTS.length }) }}</p>
     </div>
-    <div class="achv-level glass">
+    <div v-reveal class="achv-level glass">
       <ul class="lv-tiers" :aria-label="t('profile.achv.tiers')">
-        <li v-for="x in tiers" :key="x.k" :class="{ on: x.n }">
+        <li v-for="(x, i) in tiers" :key="x.k" :class="{ on: x.n }" :style="{ '--k': i }">
           <AchvBadge :tier="x.k" :goal="POINTS[x.k]" :soft="!!x.n" />
           <span><small>{{ t(`profile.tier.t${x.k}`) }}</small><b class="mono">{{ x.n }}/{{ x.all }}</b></span>
         </li>
@@ -87,10 +88,10 @@ const cats = computed(() =>
       </button>
     </div>
     <div class="achv-cats">
-      <div v-for="cat in cats" :key="cat.c" class="achv-cat">
+      <div v-for="cat in cats" :key="cat.c" v-reveal class="achv-cat rv-list">
         <h3 class="h-sub">{{ t(`profile.achv.cat.${cat.c}`) }} <span class="mono">{{ cat.d }}/{{ cat.all }}</span></h3>
         <ul class="achv-grid">
-          <li v-for="x in cat.cards" :key="x.tr.id">
+          <li v-for="(x, i) in cat.cards" :key="x.tr.id" :style="{ '--k': i }">
             <button
               type="button"
               class="achv"

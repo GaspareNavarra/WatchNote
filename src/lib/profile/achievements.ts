@@ -52,7 +52,7 @@ export const TRACKS: Track[] = [
   T('days', 'time', 'days', [['day30', 30, 1], ['day100', 100, 2], ['day365', 365, 3], ['day730', 730, 4], ['day1095', 1095, 5]], { note: true }),
   T('months', 'time', 'months', [['mon3', 3, 1], ['mon6', 6, 2], ['mon12', 12, 3], ['mon24', 24, 4], ['mon36', 36, 5]], { note: true }),
   T('watchDays', 'time', 'watchDays', [['wd7', 7, 1], ['wd30', 30, 2], ['wd100', 100, 3], ['wd365', 365, 5]], { note: true }),
-  T('profile', 'app', 'profile', [['prof3', 3, 1]], { go: { route: 'settings-account', query: { edit: '1' }, label: 'edit' } }),
+  T('profile', 'app', 'profile', [['prof3', 3, 1]], { go: { route: 'profile', query: { edit: '1' }, label: 'edit' } }),
   T('friends', 'app', 'friends', [['fri1', 1, 1], ['fri5', 5, 2], ['fri15', 15, 3]], { go: { route: 'chat-friends', label: 'friends' } }),
   T('e42', 'secret', 'e42', [['s42', 1, 2]], { secret: true }),
   T('night', 'secret', 'night', [['night', 1, 2]], { secret: true }),

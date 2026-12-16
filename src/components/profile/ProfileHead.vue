@@ -11,10 +11,14 @@ import { useProgressStore } from '../../stores/progress'
 import AvatarCropModal from '../AvatarCropModal.vue'
 import LevelLine from './LevelLine.vue'
 import PfDialog from './PfDialog.vue'
+import { vReveal } from '../../lib/fx'
 
 const BANNERS = ['vetro', 'griglia', 'scansione', 'pellicola', 'schermi', 'aurora'] as const
 
 const props = defineProps<{ editing: boolean }>()
+// l'intestazione entra con l'animazione solo all'apertura della pagina, non tornando dalla modifica
+const enter = ref(!props.editing)
+watch(() => props.editing, (v) => v && (enter.value = false))
 const emit = defineEmits<{ 'update:editing': [boolean]; levelJump: [] }>()
 const { t } = useI18n({ useScope: 'global' })
 const toast = useToast()
@@ -177,6 +181,7 @@ onBeforeUnmount(() => {
 <template>
   <component
     :is="editing ? 'form' : 'header'"
+    v-reveal="enter"
     class="prof-head glass"
     :class="{ 'is-editing': editing }"
     :aria-label="editing ? t('profile.edit') : undefined"

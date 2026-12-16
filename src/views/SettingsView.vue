@@ -60,7 +60,7 @@ onMounted(async () => {
 })
 
 function goToAccount() {
-  router.push({ name: 'settings-account' })
+  router.push({ name: 'profile' })
 }
 
 function goToTheme() {

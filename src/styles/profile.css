@@ -636,3 +636,63 @@ button.achv:active { transform: scale(.985); }
 @media (max-width: 860px) {
   .achv-toasts.p-toast { bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
 }
+
+/* ---------------- Effetti di carattere (src/lib/fx.ts, come js/fx.js di Cardinal) ---------------- */
+/* immagine del profilo che si inclina come una carta olografica, con un riflesso */
+.fx-tilt { transition: transform .25s ease-out; will-change: transform; }
+.fx-tilt::after {
+  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.04) 0 1px, transparent 1px 4px),
+    linear-gradient(110deg, transparent calc(30% + var(--sx, 0%)), rgba(255,255,255,.10) calc(45% + var(--sx, 0%)), transparent calc(60% + var(--sx, 0%))),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 40%);
+}
+/* emblemi che girano al tocco, il numero del livello che pulsa */
+.fx-spin { animation: fx-spin .9s cubic-bezier(.2, .8, .2, 1) !important; }
+.lv-num.fx-spin { animation: fx-pulse .6s cubic-bezier(.2, .8, .2, 1) !important; }
+@keyframes fx-spin { from { transform: perspective(300px) rotateY(0); } to { transform: perspective(300px) rotateY(360deg); } }
+@keyframes fx-pulse { 40% { transform: scale(1.12); } }
+.achv-row .achv-badge, .lv-tiers .achv-badge, .lv-num { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* l'emblema dell'avviso di un nuovo obiettivo arriva girando */
+.achv-toasts .achv-badge { animation: badge-in .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes badge-in { from { transform: rotate(-135deg) scale(.3); opacity: 0; } }
+
+/* ---------------- Entrate (v-reveal) ----------------
+   Le animazioni che muovono qualcosa usano "backwards": finita l'entrata conta di nuovo il transform normale,
+   così inclinazione, hover e giro al tocco continuano a funzionare. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-rv=""] { opacity: 0; }
+  [data-rv="in"] { animation: rv-rise .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+  /* intestazione: lo sfondo si accende, la foto gira come una carta, poi nome, livello e descrizione */
+  .prof-head[data-rv="in"] { animation-name: rv-fade; animation-duration: .5s; }
+  .prof-head[data-rv="in"] .ph-bg { animation: rv-fade 1.4s ease .1s backwards; }
+  .prof-head[data-rv="in"] .prof-av { animation: rv-card 1.1s cubic-bezier(.2, .8, .2, 1) .08s backwards; }
+  .prof-head[data-rv="in"] .pf-corner { animation: rv-corner .8s cubic-bezier(.2, .8, .2, 1) .5s backwards; }
+  .prof-head[data-rv="in"] .prof-name { animation: rv-rise .7s cubic-bezier(.2, .8, .2, 1) .18s backwards; }
+  .prof-head[data-rv="in"] .lv-t { animation: rv-rise .7s cubic-bezier(.2, .8, .2, 1) .28s backwards; }
+  .prof-head[data-rv="in"] .lv-num { animation: rv-pop .8s cubic-bezier(.3, 1.5, .5, 1) .4s backwards; }
+  .prof-head[data-rv="in"] .pf-prog i { animation: rv-fill 1.3s cubic-bezier(.2, .8, .2, 1) .55s backwards; }
+  .prof-head[data-rv="in"] .prof-bio { animation: rv-rise .7s cubic-bezier(.2, .8, .2, 1) .38s backwards; }
+  .prof-head[data-rv="in"] .prof-edit { animation: rv-rise .7s cubic-bezier(.2, .8, .2, 1) .46s backwards; }
+
+  /* elenchi: le schede salgono una dopo l'altra, gli emblemi arrivano girando, le barre si riempiono */
+  .rv-list[data-rv="in"] { animation-name: rv-fade; animation-duration: .4s; }
+  .rv-list[data-rv="in"] li { animation: rv-rise .6s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(min(var(--k, 0), 8) * 70ms + 60ms); }
+  .rv-list[data-rv="in"] li .achv-badge { animation: badge-in .8s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(min(var(--k, 0), 8) * 70ms + 160ms); }
+  .rv-list[data-rv="in"] li .pf-prog i { animation: rv-fill 1.1s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(min(var(--k, 0), 8) * 70ms + 300ms); }
+  .rv-list[data-rv="in"] li .achv-pips i { animation: rv-pip .4s ease backwards; animation-delay: calc(min(var(--k, 0), 8) * 70ms + 300ms); }
+
+  /* le cinque rarità: gli emblemi arrivano in fila */
+  .achv-level[data-rv="in"] { animation-name: rv-fade; animation-duration: .4s; }
+  .achv-level[data-rv="in"] .lv-tiers li { animation: rv-rise .6s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--k, 0) * 90ms + 80ms); }
+  .achv-level[data-rv="in"] .lv-tiers .achv-badge { animation: badge-in .9s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--k, 0) * 90ms + 160ms); }
+}
+@keyframes rv-fade { from { opacity: 0; } }
+@keyframes rv-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes rv-card { from { opacity: 0; transform: perspective(700px) rotateY(-75deg) translateY(20px); } }
+@keyframes rv-corner { from { opacity: 0; scale: 1.6; } }
+@keyframes rv-pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes rv-fill { from { transform: scaleX(0); } }
+@keyframes rv-pip { from { opacity: 0; transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .fx-spin, .lv-num.fx-spin, .achv-toasts .achv-badge { animation: none !important; }
+}
